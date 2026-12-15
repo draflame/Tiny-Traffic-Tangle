@@ -61,5 +61,18 @@ namespace TTT.Presentation
 
             colorDefinition = color;
         }
+
+        public void SetFeedbackTint(Color tint)
+        {
+            propertyBlock ??= new MaterialPropertyBlock();
+            foreach (var renderer in bodyRenderers)
+            {
+                renderer.GetPropertyBlock(propertyBlock);
+                propertyBlock.SetColor(BaseColorId, tint);
+                propertyBlock.SetColor(ColorId, tint);
+                renderer.SetPropertyBlock(propertyBlock);
+                propertyBlock.Clear();
+            }
+        }
     }
 }

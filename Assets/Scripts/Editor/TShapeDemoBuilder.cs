@@ -158,6 +158,7 @@ namespace TTT.Editor
                 foreach (var z in new[] { -0.35f, 0.35f })
                     Cube("Wheel", root.transform, new Vector3(x, 0.17f, z), new Vector3(0.12f, 0.28f, 0.25f), wheel);
             var view = root.AddComponent<CarView>();
+            root.AddComponent<CarSelectionFeedback>();
             var serialized = new SerializedObject(view);
             var renderers = serialized.FindProperty("bodyRenderers");
             renderers.arraySize = 2;

@@ -15,6 +15,8 @@ namespace TTT.Level
         [SerializeField, HideInInspector] private Transform generatedRoot;
 
         public Transform GeneratedRoot => generatedRoot;
+        public event Action BoardGenerated;
+        public event Action BoardCleared;
 
         private void Start()
         {
@@ -47,6 +49,7 @@ namespace TTT.Level
 
             Clear();
             generatedRoot = nextRoot;
+            BoardGenerated?.Invoke();
         }
 
         [ContextMenu("Clear Board")]
@@ -55,6 +58,7 @@ namespace TTT.Level
             if (generatedRoot == null) return;
             Release(generatedRoot.gameObject);
             generatedRoot = null;
+            BoardCleared?.Invoke();
         }
 
         public Vector3 CellToLocal(Vector2Int cell)

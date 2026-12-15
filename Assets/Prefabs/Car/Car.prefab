@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8392604701815000044}
   - component: {fileID: 4819824370865409947}
   - component: {fileID: 2400661226791815367}
+  - component: {fileID: 3378979964215973394}
   m_Layer: 0
   m_Name: Car
   m_TagString: Untagged
@@ -78,6 +79,20 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.82, y: 0.7, z: 1.15}
   m_Center: {x: 0, y: 0.35, z: 0}
+--- !u!114 &3378979964215973394
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 828048740366165770}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e93ccd6efe47a3b469254678484f80e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Presentation.CarSelectionFeedback
+  duration: 0.3
+  shakeDistance: 0.06
 --- !u!1 &2990405451523746441
 GameObject:
   m_ObjectHideFlags: 0
