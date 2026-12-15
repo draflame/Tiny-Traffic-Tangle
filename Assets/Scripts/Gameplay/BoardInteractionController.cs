@@ -19,6 +19,7 @@ namespace TTT.Gameplay
         public BoardState State { get; private set; }
         public QueueState Queue { get; private set; }
         public BoardInteractionState RunState { get; private set; }
+        public event Action<BoardInteractionState> RunStateChanged;
         public CarView SelectedCar { get; private set; }
         public CarSelectionStatus SelectionStatus { get; private set; }
         public IReadOnlyList<Vector2Int> SelectedPath => selectedPath;
@@ -54,7 +55,7 @@ namespace TTT.Gameplay
             if (queueView != null) queueView.Clear();
             State = null;
             Queue = null;
-            RunState = BoardInteractionState.Ready;
+            SetRunState(BoardInteractionState.Ready);
         }
 
         public void ClearSelection()
@@ -91,7 +92,7 @@ namespace TTT.Gameplay
                     if (Queue.TryInsert(spawn, out var result))
                     {
                         State.RemoveCar(car.Cell);
-                        RunState = BoardInteractionState.Resolving;
+                        SetRunState(BoardInteractionState.Resolving);
                         StartCoroutine(ResolveMove(car, path, result));
                     }
                 }
@@ -119,9 +120,16 @@ namespace TTT.Gameplay
             yield return queueView.RemoveMatched(result.MatchedCars);
             yield return queueView.Arrange(result.RemainingCars);
             ClearSelection();
-            RunState = State.RemainingCarCount == 0 && Queue.Count == 0
+            SetRunState(State.RemainingCarCount == 0 && Queue.Count == 0
                 ? BoardInteractionState.Won
-                : Queue.IsFull ? BoardInteractionState.Lost : BoardInteractionState.Ready;
+                : Queue.IsFull ? BoardInteractionState.Lost : BoardInteractionState.Ready);
+        }
+
+        private void SetRunState(BoardInteractionState state)
+        {
+            if (RunState == state) return;
+            RunState = state;
+            RunStateChanged?.Invoke(state);
         }
 
         [ContextMenu("Restart Board")]
