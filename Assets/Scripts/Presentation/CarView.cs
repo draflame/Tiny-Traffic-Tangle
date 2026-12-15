@@ -14,6 +14,7 @@ namespace TTT.Presentation
         private MaterialPropertyBlock propertyBlock;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private static readonly int GltfBaseColorId = Shader.PropertyToID("baseColorFactor");
 
         public Vector2Int Cell => cell;
         public CarColorDefinition ColorDefinition => colorDefinition;
@@ -55,6 +56,7 @@ namespace TTT.Presentation
                 var tint = color.BodyMaterial != null ? Color.white : color.DisplayColor;
                 propertyBlock.SetColor(BaseColorId, tint);
                 propertyBlock.SetColor(ColorId, tint);
+                propertyBlock.SetColor(GltfBaseColorId, tint);
                 renderer.SetPropertyBlock(propertyBlock);
                 propertyBlock.Clear();
             }
@@ -70,6 +72,7 @@ namespace TTT.Presentation
                 renderer.GetPropertyBlock(propertyBlock);
                 propertyBlock.SetColor(BaseColorId, tint);
                 propertyBlock.SetColor(ColorId, tint);
+                propertyBlock.SetColor(GltfBaseColorId, tint);
                 renderer.SetPropertyBlock(propertyBlock);
                 propertyBlock.Clear();
             }

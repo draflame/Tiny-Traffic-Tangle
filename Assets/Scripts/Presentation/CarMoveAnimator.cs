@@ -18,10 +18,13 @@ namespace TTT.Presentation
             {
                 while (Vector3.Distance(car.transform.position, point) > 0.001f)
                 {
-                    var direction = point - car.transform.position;
-                    var rotation = Quaternion.LookRotation(-direction, transform.up);
-                    car.transform.rotation = Quaternion.RotateTowards(car.transform.rotation, rotation,
-                        Mathf.Max(1f, config.TurnSpeed) * Time.deltaTime);
+                    var direction = Vector3.ProjectOnPlane(point - car.transform.position, transform.up);
+                    if (direction.sqrMagnitude > 0.000001f)
+                    {
+                        var rotation = Quaternion.LookRotation(-direction, transform.up);
+                        car.transform.rotation = Quaternion.RotateTowards(car.transform.rotation, rotation,
+                            Mathf.Max(1f, config.TurnSpeed) * Time.deltaTime);
+                    }
                     car.transform.position = Vector3.MoveTowards(car.transform.position, point,
                         Mathf.Max(0.1f, config.MoveSpeed) * Time.deltaTime);
                     yield return null;

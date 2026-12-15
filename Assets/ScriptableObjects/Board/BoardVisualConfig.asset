@@ -15,7 +15,7 @@ MonoBehaviour:
   cellSize: {x: 1, y: 1.5}
   floorPrefab: {fileID: 4769049906471159580, guid: a0780c04f2c69cd489fb7d286d922b9e, type: 3}
   wallPrefab: {fileID: 8411651006276901287, guid: 5d09fc890ccf8654eb6fc185c9dbeb59, type: 3}
-  carPrefab: {fileID: 828048740366165770, guid: ed74c899c624b414faeac63949d96931, type: 3}
+  carPrefab: {fileID: 6520211739561413978, guid: 7928c388a6708504f8852df5ab40b54c, type: 3}
   borderPrefab: {fileID: 8579356580112993737, guid: 472a6f1905e4c3945a86e03a2cf211b4, type: 3}
   borderWidth: 0.1
   borderHeight: 0.12
