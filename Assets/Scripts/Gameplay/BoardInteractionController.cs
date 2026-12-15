@@ -1,20 +1,24 @@
 using System;
 using System.Collections.Generic;
+using System.Collections;
 using TTT.Level;
 using TTT.Presentation;
 using UnityEngine;
 
 namespace TTT.Gameplay
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(BoardGenerator))]
+    [DisallowMultipleComponent, RequireComponent(typeof(BoardGenerator), typeof(CarMoveAnimator))]
     public sealed class BoardInteractionController : MonoBehaviour
     {
         [SerializeField] private BoardPathView pathView;
+        [SerializeField] private QueueView queueView;
         private BoardGenerator generator;
         private readonly BoardPathfinder pathfinder = new BoardPathfinder();
         private IReadOnlyList<Vector2Int> selectedPath = Array.Empty<Vector2Int>();
 
         public BoardState State { get; private set; }
+        public QueueState Queue { get; private set; }
+        public BoardInteractionState RunState { get; private set; }
         public CarView SelectedCar { get; private set; }
         public CarSelectionStatus SelectionStatus { get; private set; }
         public IReadOnlyList<Vector2Int> SelectedPath => selectedPath;
@@ -31,19 +35,26 @@ namespace TTT.Gameplay
         {
             generator.BoardGenerated -= ResetBoard;
             generator.BoardCleared -= ClearBoard;
-            ClearBoard();
+            if (Application.isPlaying) ClearBoard();
+            else ClearSelection();
         }
 
         private void ResetBoard()
         {
             ClearBoard();
             State = new BoardState(GetComponent<LevelSetup>().Level);
+            Queue = new QueueState(GetComponent<LevelSetup>().Level.QueueCapacity);
+            if (queueView != null) queueView.Build(Queue.Capacity);
         }
 
         private void ClearBoard()
         {
+            StopAllCoroutines();
             ClearSelection();
+            if (queueView != null) queueView.Clear();
             State = null;
+            Queue = null;
+            RunState = BoardInteractionState.Ready;
         }
 
         public void ClearSelection()
@@ -58,6 +69,12 @@ namespace TTT.Gameplay
 
         public void SelectCar(CarView car)
         {
+            if (RunState != BoardInteractionState.Ready) return;
+            if (queueView != null && (!queueView.IsConfigured || !GetComponent<CarMoveAnimator>().IsConfigured))
+            {
+                Debug.LogError("Queue visual config and car motion config must be assigned before moving.", this);
+                return;
+            }
             ClearSelection();
             if (State == null || car == null || generator.GeneratedRoot == null
                 || !car.transform.IsChildOf(generator.GeneratedRoot) || !State.IsOccupied(car.Cell)) return;
@@ -68,11 +85,51 @@ namespace TTT.Gameplay
                 SelectionStatus = CarSelectionStatus.PathAvailable;
                 selectedPath = path.AsReadOnly();
                 if (pathView != null) pathView.Show(selectedPath, generator);
+                if (queueView != null)
+                {
+                    var spawn = new TTT.Data.CarSpawnData(car.Cell, car.ColorDefinition);
+                    if (Queue.TryInsert(spawn, out var result))
+                    {
+                        State.RemoveCar(car.Cell);
+                        RunState = BoardInteractionState.Resolving;
+                        StartCoroutine(ResolveMove(car, path, result));
+                    }
+                }
                 return;
             }
 
             SelectionStatus = CarSelectionStatus.Blocked;
             if (car.TryGetComponent<CarSelectionFeedback>(out var feedback)) feedback.ShowBlocked();
+        }
+
+        private IEnumerator ResolveMove(CarView car, IReadOnlyList<Vector2Int> path, QueueInsertResult result)
+        {
+            var points = new List<Vector3>();
+            foreach (var cell in path)
+                points.Add(generator.GeneratedRoot.TransformPoint(generator.CellToLocal(cell)));
+            var slot = queueView.GetSlotPosition(result.InsertIndex);
+            var exit = points[points.Count - 1];
+            points.Add(queueView.GetEntryPosition(exit));
+            points.Add(queueView.GetEntryPosition(slot));
+            points.Add(slot);
+            yield return queueView.Arrange(result.CarsBeforeMatch);
+            queueView.RegisterCar(car);
+            yield return GetComponent<CarMoveAnimator>().Move(car, points, queueView.transform.rotation);
+            if (pathView != null) pathView.Clear();
+            yield return queueView.RemoveMatched(result.MatchedCars);
+            yield return queueView.Arrange(result.RemainingCars);
+            ClearSelection();
+            RunState = State.RemainingCarCount == 0 && Queue.Count == 0
+                ? BoardInteractionState.Won
+                : Queue.IsFull ? BoardInteractionState.Lost : BoardInteractionState.Ready;
+        }
+
+        [ContextMenu("Restart Board")]
+        public void RestartBoard()
+        {
+            GetComponent<BoardGenerator>().Generate();
+            if (!Application.isPlaying && queueView != null)
+                queueView.Build(GetComponent<LevelSetup>().Level.QueueCapacity);
         }
     }
 }

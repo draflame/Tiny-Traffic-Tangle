@@ -1,0 +1,41 @@
+using System;
+using System.Collections.Generic;
+using TTT.Data;
+
+namespace TTT.Gameplay
+{
+    public sealed class QueueState
+    {
+        private readonly List<CarSpawnData> cars = new List<CarSpawnData>();
+        public int Capacity { get; }
+        public int Count => cars.Count;
+        public bool IsFull => Count == Capacity;
+        public IReadOnlyList<CarSpawnData> Cars { get; }
+
+        public QueueState(int capacity)
+        {
+            if (capacity < 3) throw new ArgumentOutOfRangeException(nameof(capacity));
+            Capacity = capacity;
+            Cars = cars.AsReadOnly();
+        }
+
+        public bool TryInsert(CarSpawnData car, out QueueInsertResult result)
+        {
+            result = null;
+            if (car.Color == null || IsFull || cars.Exists(item => item.Cell == car.Cell)) return false;
+            var lastSameColor = cars.FindLastIndex(item => item.Color == car.Color);
+            var index = lastSameColor >= 0 ? lastSameColor + 1 : cars.Count;
+            cars.Insert(index, car);
+            var beforeMatch = cars.ToArray();
+            var matching = cars.FindAll(item => item.Color == car.Color);
+            var matched = Array.Empty<CarSpawnData>();
+            if (matching.Count == 3)
+            {
+                matched = matching.ToArray();
+                cars.RemoveAll(item => item.Color == car.Color);
+            }
+            result = new QueueInsertResult(index, beforeMatch, matched, cars.ToArray());
+            return true;
+        }
+    }
+}
