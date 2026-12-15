@@ -10,10 +10,19 @@ namespace TTT.Data
         [SerializeField] private GameObject floorPrefab;
         [SerializeField] private GameObject wallPrefab;
         [SerializeField] private GameObject carPrefab;
+        [Tooltip("Unit cube mesh, centered at its origin. Generator scales it into each border edge.")]
+        [SerializeField] private GameObject borderPrefab;
+        [SerializeField, Min(0.001f)] private float borderWidth = 0.1f;
+        [SerializeField, Min(0.001f)] private float borderHeight = 0.12f;
+        [SerializeField, Min(0)] private int wallPadding = 1;
 
         public Vector2 CellSize => cellSize;
         public GameObject FloorPrefab => floorPrefab;
         public GameObject WallPrefab => wallPrefab;
         public GameObject CarPrefab => carPrefab;
+        public GameObject BorderPrefab => borderPrefab;
+        public float BorderWidth => borderWidth;
+        public float BorderHeight => borderHeight;
+        public int WallPadding => wallPadding;
     }
 }

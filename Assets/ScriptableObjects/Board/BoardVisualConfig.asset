@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7986076f16b7450ab6d50cd2c437e7cc, type: 3}
+  m_Name: BoardVisualConfig
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Data.BoardVisualConfig
+  cellSize: {x: 1, y: 1.5}
+  floorPrefab: {fileID: 4769049906471159580, guid: a0780c04f2c69cd489fb7d286d922b9e, type: 3}
+  wallPrefab: {fileID: 8411651006276901287, guid: 5d09fc890ccf8654eb6fc185c9dbeb59, type: 3}
+  carPrefab: {fileID: 828048740366165770, guid: ed74c899c624b414faeac63949d96931, type: 3}
+  borderPrefab: {fileID: 8579356580112993737, guid: 472a6f1905e4c3945a86e03a2cf211b4, type: 3}
+  borderWidth: 0.1
+  borderHeight: 0.12
+  wallPadding: 1
