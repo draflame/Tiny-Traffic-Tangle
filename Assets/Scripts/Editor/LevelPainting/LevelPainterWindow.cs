@@ -1,0 +1,409 @@
+using System;
+using System.IO;
+using System.Linq;
+using TTT.Data;
+using UnityEditor;
+using UnityEditor.UIElements;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace TTT.Editor.LevelPainting
+{
+    public sealed class LevelPainterWindow : EditorWindow
+    {
+        [SerializeField] private LevelDraft draft;
+        [SerializeField] private LevelData source;
+        [SerializeField] private string savedDraft;
+        [SerializeField] private string observedSource;
+        [SerializeField] private LevelPaintBrush brush = LevelPaintBrush.Floor;
+        [SerializeField] private CarColorDefinition selectedColor;
+        [SerializeField] private float zoom = 52f;
+        private ObjectField assetField;
+        private TextField idField;
+        private IntegerField widthField;
+        private IntegerField heightField;
+        private IntegerField capacityField;
+        private EnumField brushField;
+        private VisualElement palette;
+        private LevelGridView grid;
+        private Label editingLabel;
+        private Label countsLabel;
+        private Label cellLabel;
+        private HelpBox validation;
+        private int strokeUndoGroup;
+
+        public LevelDraft Draft => draft;
+
+        [MenuItem("TTT/Level Painter")]
+        public static void OpenWindow() => Open(null);
+
+        public static LevelPainterWindow Open(LevelData level)
+        {
+            var window = GetWindow<LevelPainterWindow>();
+            window.titleContent = new GUIContent("Level Painter");
+            window.minSize = new Vector2(760f, 590f);
+            if (level != null) window.LoadLevel(level);
+            window.Show();
+            return window;
+        }
+
+        [UnityEditor.Callbacks.OnOpenAsset(1)]
+        private static bool OnOpenAsset(int instanceId, int line)
+        {
+            if (!(EditorUtility.EntityIdToObject(instanceId) is LevelData level)) return false;
+            Open(level);
+            return true;
+        }
+
+        [MenuItem("CONTEXT/LevelData/Edit in Level Painter")]
+        private static void EditLevel(MenuCommand command) => Open((LevelData)command.context);
+
+        private void OnEnable()
+        {
+            if (draft == null) draft = NewDraft();
+            if (string.IsNullOrEmpty(savedDraft)) savedDraft = EditorJsonUtility.ToJson(draft);
+            RefreshDirty();
+            Undo.undoRedoPerformed += OnUndoRedo;
+            saveChangesMessage = "Save changes to this level layout?";
+        }
+
+        private void OnDisable() => Undo.undoRedoPerformed -= OnUndoRedo;
+
+        private void OnDestroy()
+        {
+            if (draft == null) return;
+            Undo.ClearUndo(draft);
+            DestroyImmediate(draft);
+        }
+
+        private static LevelDraft NewDraft()
+        {
+            var value = CreateInstance<LevelDraft>();
+            value.hideFlags = HideFlags.HideAndDontSave;
+            return value;
+        }
+
+        public void CreateGUI()
+        {
+            rootVisualElement.Clear();
+            rootVisualElement.style.paddingLeft = rootVisualElement.style.paddingRight = 12f;
+            rootVisualElement.style.paddingTop = rootVisualElement.style.paddingBottom = 10f;
+            var heading = new Label("Level Painter");
+            heading.style.fontSize = 20;
+            heading.style.unityFontStyleAndWeight = FontStyle.Bold;
+            heading.style.marginBottom = 8f;
+            rootVisualElement.Add(heading);
+
+            var sourceRow = Row(rootVisualElement);
+            assetField = new ObjectField("LevelData") { objectType = typeof(LevelData), allowSceneObjects = false, value = source };
+            assetField.style.flexGrow = 1;
+            sourceRow.Add(assetField);
+            sourceRow.Add(new Button(() => LoadLevel(assetField.value as LevelData)) { text = "Open" });
+            var commands = Row(rootVisualElement);
+            commands.Add(new Button(NewLevel) { text = "New" });
+            commands.Add(new Button(() => Save(false)) { text = "Save" });
+            commands.Add(new Button(() => Save(true)) { text = "Save As…" });
+            commands.Add(new Button(ValidateDraft) { text = "Validate" });
+            editingLabel = new Label();
+            editingLabel.style.whiteSpace = WhiteSpace.Normal;
+            editingLabel.style.marginTop = editingLabel.style.marginBottom = 6f;
+            rootVisualElement.Add(editingLabel);
+
+            var content = Row(rootVisualElement);
+            content.style.flexGrow = 1;
+            var sidebar = new ScrollView();
+            sidebar.style.width = 250f;
+            sidebar.style.flexShrink = 0;
+            sidebar.style.marginRight = 12f;
+            content.Add(sidebar);
+            idField = new TextField("Level ID") { isDelayed = true };
+            capacityField = new IntegerField("Queue capacity") { isDelayed = true };
+            widthField = new IntegerField("Width") { isDelayed = true };
+            heightField = new IntegerField("Height") { isDelayed = true };
+            sidebar.Add(idField);
+            sidebar.Add(capacityField);
+            sidebar.Add(widthField);
+            sidebar.Add(heightField);
+            sidebar.Add(new Button(ResizeGrid) { text = "Apply grid size" });
+            idField.RegisterValueChangedCallback(_ => ChangeMetadata());
+            capacityField.RegisterValueChangedCallback(_ => ChangeMetadata());
+            brushField = new EnumField("Brush", brush);
+            brushField.style.marginTop = 14f;
+            brushField.RegisterValueChangedCallback(evt => brush = (LevelPaintBrush)evt.newValue);
+            sidebar.Add(brushField);
+            var colorField = new ObjectField("Car color") { objectType = typeof(CarColorDefinition), allowSceneObjects = false, value = selectedColor };
+            colorField.RegisterValueChangedCallback(evt =>
+            {
+                selectedColor = evt.newValue as CarColorDefinition;
+                brush = LevelPaintBrush.Car;
+                brushField.SetValueWithoutNotify(brush);
+                RefreshPalette();
+            });
+            sidebar.Add(colorField);
+            palette = new VisualElement();
+            palette.style.flexDirection = FlexDirection.Row;
+            palette.style.flexWrap = Wrap.Wrap;
+            palette.style.marginTop = 6f;
+            sidebar.Add(palette);
+            sidebar.Add(new Button(RefreshPalette) { text = "Refresh colors" });
+            countsLabel = new Label();
+            countsLabel.style.whiteSpace = WhiteSpace.Normal;
+            countsLabel.style.marginTop = 12f;
+            sidebar.Add(countsLabel);
+            validation = new HelpBox("", HelpBoxMessageType.Info);
+            validation.style.marginTop = 12f;
+            validation.Q<Label>().style.whiteSpace = WhiteSpace.Normal;
+            sidebar.Add(validation);
+            sidebar.Query<Label>(className: "unity-base-field__label").ForEach(label =>
+            {
+                label.style.minWidth = 98f;
+                label.style.width = 98f;
+            });
+
+            var canvas = new VisualElement();
+            canvas.style.flexGrow = 1;
+            canvas.style.minWidth = 200f;
+            content.Add(canvas);
+            var slider = new SliderInt("Cell size", 24, 72) { value = (int)zoom };
+            slider.RegisterValueChangedCallback(evt => { zoom = evt.newValue; grid.SetDraft(draft, zoom); });
+            canvas.Add(slider);
+            var scroll = new ScrollView(ScrollViewMode.VerticalAndHorizontal);
+            scroll.style.flexGrow = 1;
+            scroll.style.backgroundColor = new Color(0.12f, 0.12f, 0.15f);
+            canvas.Add(scroll);
+            grid = new LevelGridView();
+            grid.StrokeStarted += BeginStroke;
+            grid.StrokeEnded += EndStroke;
+            grid.CellPainted += PaintCell;
+            grid.CellHovered += cell => cellLabel.text = draft.Contains(cell)
+                ? $"({cell.x}, {cell.y})  ·  {draft.GetTerrain(cell)}  ·  {draft.GetColor(cell)?.name ?? "No car"}"
+                : "Move over a cell to inspect it.";
+            scroll.Add(grid);
+            cellLabel = new Label();
+            cellLabel.style.marginTop = 6f;
+            canvas.Add(cellLabel);
+            var help = new HelpBox("Drag to paint. Car and Exit brushes also create Floor. Exit belongs on the bottom row (y = 0). Right-click removes cars and exits. Ctrl/Cmd+Z undoes a stroke.", HelpBoxMessageType.Info);
+            help.style.marginTop = 8f;
+            help.style.flexShrink = 0;
+            help.Q<Label>().style.whiteSpace = WhiteSpace.Normal;
+            help.Q<Label>().style.flexShrink = 1;
+            rootVisualElement.Add(help);
+            rootVisualElement.RegisterCallback<KeyDownEvent>(evt =>
+            {
+                if (!evt.actionKey || evt.keyCode != KeyCode.S) return;
+                Save(evt.shiftKey);
+                evt.StopPropagation();
+            });
+            RefreshFields();
+            RefreshPalette();
+        }
+
+        private static VisualElement Row(VisualElement parent)
+        {
+            var row = new VisualElement();
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.marginBottom = 4f;
+            parent.Add(row);
+            return row;
+        }
+
+        private void ChangeMetadata()
+        {
+            Undo.RegisterCompleteObjectUndo(draft, "Edit Level Settings");
+            draft.SetMetadata(idField.value, capacityField.value);
+            RefreshDirty();
+            ValidateDraft();
+        }
+
+        private void BeginStroke()
+        {
+            Undo.IncrementCurrentGroup();
+            strokeUndoGroup = Undo.GetCurrentGroup();
+            Undo.RegisterCompleteObjectUndo(draft, "Paint Level");
+        }
+
+        private void EndStroke()
+        {
+            Undo.CollapseUndoOperations(strokeUndoGroup);
+            ValidateDraft();
+        }
+
+        private void PaintCell(Vector2Int cell, bool erase)
+        {
+            if (!draft.Paint(cell, brush, selectedColor, erase)) return;
+            RefreshDirty();
+            grid.MarkDirtyRepaint();
+        }
+
+        private void RefreshDirty()
+        {
+            hasUnsavedChanges = EditorJsonUtility.ToJson(draft) != savedDraft;
+        }
+
+        private void RefreshFields()
+        {
+            if (idField == null) return;
+            idField.SetValueWithoutNotify(draft.LevelId);
+            capacityField.SetValueWithoutNotify(draft.QueueCapacity);
+            widthField.SetValueWithoutNotify(draft.Width);
+            heightField.SetValueWithoutNotify(draft.Height);
+            assetField.SetValueWithoutNotify(source);
+            editingLabel.text = source != null ? "Editing " + AssetDatabase.GetAssetPath(source) : "New level draft";
+            grid.SetDraft(draft, zoom);
+            cellLabel.text = "Bottom-left cell is (0, 0).";
+            ValidateDraft();
+        }
+
+        private void RefreshPalette()
+        {
+            if (palette == null) return;
+            palette.Clear();
+            var colors = AssetDatabase.FindAssets("t:CarColorDefinition")
+                .Select(guid => AssetDatabase.LoadAssetAtPath<CarColorDefinition>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(color => color != null).OrderBy(color => color.name);
+            foreach (var color in colors)
+            {
+                var button = new Button(() =>
+                {
+                    selectedColor = color;
+                    brush = LevelPaintBrush.Car;
+                    brushField.SetValueWithoutNotify(brush);
+                    rootVisualElement.Query<ObjectField>().ForEach(field =>
+                    {
+                        if (field.objectType == typeof(CarColorDefinition)) field.SetValueWithoutNotify(color);
+                    });
+                    RefreshPalette();
+                }) { text = selectedColor == color ? "✓ " + color.name : color.name };
+                button.style.backgroundColor = color.DisplayColor;
+                button.style.color = color.DisplayColor.grayscale > 0.55f ? Color.black : Color.white;
+                button.style.minWidth = 68f;
+                button.style.height = 30f;
+                palette.Add(button);
+            }
+        }
+
+        private void ValidateDraft()
+        {
+            if (validation == null) return;
+            var errors = LevelAssetWriter.Validate(draft);
+            validation.text = errors.Count == 0 ? "Layout valid." : string.Join("\n", errors.Take(6));
+            if (errors.Count > 6) validation.text += $"\n… {errors.Count - 6} more issues.";
+            validation.messageType = errors.Count == 0 ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning;
+            var colors = Enumerable.Range(0, draft.Height).SelectMany(y => Enumerable.Range(0, draft.Width)
+                .Select(x => draft.GetColor(new Vector2Int(x, y)))).Where(color => color != null).GroupBy(color => color);
+            countsLabel.text = "Cars by color\n" + string.Join("\n", colors.Select(group => $"{group.Key.name}: {group.Count()}"));
+        }
+
+        private void ResizeGrid()
+        {
+            var width = Mathf.Max(1, widthField.value);
+            var height = Mathf.Max(1, heightField.value);
+            if (width == draft.Width && height == draft.Height) return;
+            if (draft.WouldCropContent(width, height)
+                && !EditorUtility.DisplayDialog("Resize level", "This removes painted cells outside the new grid. Continue?", "Resize", "Cancel")) return;
+            Undo.RegisterCompleteObjectUndo(draft, "Resize Level");
+            try { draft.Resize(width, height); }
+            catch (Exception error) { EditorUtility.DisplayDialog("Resize failed", error.Message, "OK"); }
+            RefreshDirty();
+            RefreshFields();
+        }
+
+        private bool ConfirmDraftChange()
+        {
+            if (!hasUnsavedChanges) return true;
+            var choice = EditorUtility.DisplayDialogComplex("Unsaved level", "Save your current level draft before continuing?", "Save", "Cancel", "Discard");
+            return choice == 2 || (choice == 0 && Save(false));
+        }
+
+        private void NewLevel()
+        {
+            if (!ConfirmDraftChange()) return;
+            ReplaceDraft(NewDraft(), null);
+        }
+
+        public void LoadLevel(LevelData level)
+        {
+            if (level == null || !ConfirmDraftChange()) return;
+            var next = NewDraft();
+            try { next.Load(level); }
+            catch (Exception error)
+            {
+                DestroyImmediate(next);
+                EditorUtility.DisplayDialog("Cannot open level", error.Message, "OK");
+                return;
+            }
+            ReplaceDraft(next, level);
+        }
+
+        private void ReplaceDraft(LevelDraft next, LevelData asset)
+        {
+            if (draft != null)
+            {
+                Undo.ClearUndo(draft);
+                DestroyImmediate(draft);
+            }
+            draft = next;
+            source = asset;
+            savedDraft = EditorJsonUtility.ToJson(draft);
+            observedSource = source != null ? EditorJsonUtility.ToJson(source) : "";
+            hasUnsavedChanges = false;
+            RefreshFields();
+        }
+
+        private bool Save(bool saveAs)
+        {
+            var errors = LevelAssetWriter.Validate(draft);
+            if (errors.Count > 0 && !EditorUtility.DisplayDialog("Level validation",
+                string.Join("\n", errors) + "\n\nSave this unfinished layout as a draft?", "Save Draft", "Cancel")) return false;
+            var path = source != null && !saveAs ? AssetDatabase.GetAssetPath(source) : "";
+            if (string.IsNullOrEmpty(path))
+            {
+                const string folder = "Assets/ScriptableObjects/Levels";
+                Directory.CreateDirectory(folder);
+                AssetDatabase.Refresh();
+                path = EditorUtility.SaveFilePanelInProject("Save Level", source != null ? source.name + "_Copy" : "Level_New", "asset", "Choose a LevelData asset location.", folder);
+                if (string.IsNullOrEmpty(path)) return false;
+            }
+            try { source = LevelAssetWriter.Save(draft, path); }
+            catch (Exception error)
+            {
+                EditorUtility.DisplayDialog("Save failed", error.Message, "OK");
+                return false;
+            }
+            savedDraft = EditorJsonUtility.ToJson(draft);
+            observedSource = EditorJsonUtility.ToJson(source);
+            hasUnsavedChanges = false;
+            RefreshFields();
+            return true;
+        }
+
+        public override void SaveChanges()
+        {
+            if (Save(false)) base.SaveChanges();
+        }
+
+        public override void DiscardChanges()
+        {
+            if (source != null) LoadDiscardedSource();
+            else ReplaceDraft(NewDraft(), null);
+            base.DiscardChanges();
+        }
+
+        private void LoadDiscardedSource()
+        {
+            var next = NewDraft();
+            try { next.Load(source); }
+            catch { DestroyImmediate(next); return; }
+            ReplaceDraft(next, source);
+        }
+
+        private void OnUndoRedo()
+        {
+            var sourceJson = source != null ? EditorJsonUtility.ToJson(source) : "";
+            if (source != null && sourceJson != observedSource && !hasUnsavedChanges) LoadDiscardedSource();
+            observedSource = sourceJson;
+            RefreshDirty();
+            RefreshFields();
+        }
+    }
+}
