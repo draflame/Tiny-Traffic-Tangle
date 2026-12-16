@@ -15,6 +15,8 @@ namespace TTT.Level
         public BoardVisualConfig VisualConfig => visualConfig;
         public Transform BoardRoot => boardRoot;
 
+        public void SetLevel(LevelData value) => level = value;
+
         [ContextMenu("Validate Setup")]
         public void ValidateSetup()
         {

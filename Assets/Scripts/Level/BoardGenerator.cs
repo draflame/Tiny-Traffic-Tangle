@@ -13,6 +13,7 @@ namespace TTT.Level
     {
         [SerializeField] private bool generateOnStart = true;
         [SerializeField, HideInInspector] private Transform generatedRoot;
+        private bool generatedInPlayMode;
 
         public Transform GeneratedRoot => generatedRoot;
         public event Action BoardGenerated;
@@ -20,14 +21,19 @@ namespace TTT.Level
 
         private void Start()
         {
-            if (generateOnStart) Generate();
+            if (generateOnStart && !generatedInPlayMode) Generate();
         }
 
         [ContextMenu("Generate Board")]
         public void Generate()
         {
+            Generate(GetComponent<LevelSetup>().Level);
+        }
+
+        public void Generate(LevelData level)
+        {
             var setup = GetComponent<LevelSetup>();
-            var errors = LevelDataValidator.Validate(setup.Level);
+            var errors = LevelDataValidator.Validate(level);
             errors.AddRange(BoardVisualConfigValidator.Validate(setup.VisualConfig));
             if (setup.BoardRoot == null) errors.Add("Board root is missing.");
             if (errors.Count > 0) throw new InvalidOperationException(string.Join("\n", errors));
@@ -37,9 +43,9 @@ namespace TTT.Level
             nextRoot.SetParent(setup.BoardRoot, false);
             try
             {
-                BuildTerrain(setup.Level, setup.VisualConfig, CreateGroup("Terrain", nextRoot));
-                BuildBorders(setup.Level, setup.VisualConfig, CreateGroup("Borders", nextRoot));
-                BuildCars(setup.Level, setup.VisualConfig, CreateGroup("Cars", nextRoot));
+                BuildTerrain(level, setup.VisualConfig, CreateGroup("Terrain", nextRoot));
+                BuildBorders(level, setup.VisualConfig, CreateGroup("Borders", nextRoot));
+                BuildCars(level, setup.VisualConfig, CreateGroup("Cars", nextRoot));
             }
             catch
             {
@@ -47,8 +53,10 @@ namespace TTT.Level
                 throw;
             }
 
+            setup.SetLevel(level);
             Clear();
             generatedRoot = nextRoot;
+            if (Application.isPlaying) generatedInPlayMode = true;
             BoardGenerated?.Invoke();
         }
 
