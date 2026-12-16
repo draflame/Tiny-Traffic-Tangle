@@ -19,6 +19,13 @@ namespace TTT.Gameplay
             Cars = cars.AsReadOnly();
         }
 
+        public QueueState Clone()
+        {
+            var copy = new QueueState(Capacity);
+            copy.cars.AddRange(cars);
+            return copy;
+        }
+
         public bool TryInsert(CarSpawnData car, out QueueInsertResult result)
         {
             result = null;

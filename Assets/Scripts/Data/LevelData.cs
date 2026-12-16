@@ -15,12 +15,10 @@ namespace TTT.Data
         [SerializeField] private CarSpawnData[] cars = Array.Empty<CarSpawnData>();
         [Tooltip("Floor cells on the bottom row (y = 0) connecting to the queue road.")]
         [SerializeField] private Vector2Int[] exitCells = Array.Empty<Vector2Int>();
-        [SerializeField, Min(3)] private int queueCapacity = 7;
 
         public string LevelId => levelId;
         public int Width => width;
         public int Height => height;
-        public int QueueCapacity => queueCapacity;
         public IReadOnlyList<CarSpawnData> Cars => Array.AsReadOnly(cars ?? Array.Empty<CarSpawnData>());
         public IReadOnlyList<Vector2Int> ExitCells => Array.AsReadOnly(exitCells ?? Array.Empty<Vector2Int>());
         public int StoredCellCount => cells?.Length ?? 0;

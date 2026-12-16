@@ -16,7 +16,6 @@ namespace TTT.Validation
             }
 
             if (string.IsNullOrWhiteSpace(level.LevelId)) errors.Add("Level ID is required.");
-            if (level.QueueCapacity < 3) errors.Add("Queue capacity must be at least 3.");
             if (level.Width < 1 || level.Height < 1
                 || level.StoredCellCount != (long)level.Width * level.Height)
             {

@@ -44,7 +44,7 @@ namespace TTT.Gameplay
         {
             ClearBoard();
             State = new BoardState(GetComponent<LevelSetup>().Level);
-            Queue = new QueueState(GetComponent<LevelSetup>().Level.QueueCapacity);
+            Queue = new QueueState(GameRules.QueueCapacity);
             if (queueView != null) queueView.Build(Queue.Capacity);
         }
 
@@ -137,7 +137,7 @@ namespace TTT.Gameplay
         {
             GetComponent<BoardGenerator>().Generate();
             if (!Application.isPlaying && queueView != null)
-                queueView.Build(GetComponent<LevelSetup>().Level.QueueCapacity);
+                queueView.Build(GameRules.QueueCapacity);
         }
     }
 }

@@ -10,7 +10,6 @@ namespace TTT.Editor.LevelPainting
         [SerializeField] private string levelId = "level-new";
         [SerializeField] private int width = 7;
         [SerializeField] private int height = 7;
-        [SerializeField] private int queueCapacity = 7;
         [SerializeField] private CellType[] terrain = new CellType[49];
         [SerializeField] private CarColorDefinition[] colors = new CarColorDefinition[49];
         [SerializeField] private bool[] exits = new bool[49];
@@ -18,7 +17,6 @@ namespace TTT.Editor.LevelPainting
         public string LevelId => levelId;
         public int Width => width;
         public int Height => height;
-        public int QueueCapacity => queueCapacity;
         public CellType GetTerrain(Vector2Int cell) => terrain[Index(cell)];
         public CarColorDefinition GetColor(Vector2Int cell) => colors[Index(cell)];
         public bool IsExit(Vector2Int cell) => exits[Index(cell)];
@@ -30,10 +28,9 @@ namespace TTT.Editor.LevelPainting
             return cell.x + cell.y * width;
         }
 
-        public void SetMetadata(string id, int capacity)
+        public void SetMetadata(string id)
         {
             levelId = id;
-            queueCapacity = capacity;
         }
 
         public void Load(LevelData level)
@@ -44,7 +41,6 @@ namespace TTT.Editor.LevelPainting
             width = level.Width;
             height = level.Height;
             levelId = level.LevelId;
-            queueCapacity = level.QueueCapacity;
             terrain = new CellType[width * height];
             colors = new CarColorDefinition[terrain.Length];
             exits = new bool[terrain.Length];
@@ -157,7 +153,6 @@ namespace TTT.Editor.LevelPainting
             level.SetLayout(width, height, terrain, cars.ToArray(), exitCells.ToArray());
             var serialized = new UnityEditor.SerializedObject(level);
             serialized.FindProperty("levelId").stringValue = levelId;
-            serialized.FindProperty("queueCapacity").intValue = queueCapacity;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
     }

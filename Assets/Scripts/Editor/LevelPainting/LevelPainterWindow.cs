@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using TTT.Data;
+using TTT.Gameplay;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -18,11 +19,12 @@ namespace TTT.Editor.LevelPainting
         [SerializeField] private LevelPaintBrush brush = LevelPaintBrush.Floor;
         [SerializeField] private CarColorDefinition selectedColor;
         [SerializeField] private float zoom = 52f;
+        [SerializeField] private int searchLimit = LevelSolver.DefaultSearchLimit;
+        private LevelSolvabilityResult checkedResult;
         private ObjectField assetField;
         private TextField idField;
         private IntegerField widthField;
         private IntegerField heightField;
-        private IntegerField capacityField;
         private EnumField brushField;
         private VisualElement palette;
         private LevelGridView grid;
@@ -30,6 +32,9 @@ namespace TTT.Editor.LevelPainting
         private Label countsLabel;
         private Label cellLabel;
         private HelpBox validation;
+        private HelpBox solutionStatus;
+        private Foldout solutionFoldout;
+        private Label solutionMoves;
         private int strokeUndoGroup;
 
         public LevelDraft Draft => draft;
@@ -62,6 +67,13 @@ namespace TTT.Editor.LevelPainting
         {
             if (draft == null) draft = NewDraft();
             if (string.IsNullOrEmpty(savedDraft)) savedDraft = EditorJsonUtility.ToJson(draft);
+            if (savedDraft.Contains("\"queueCapacity\""))
+            {
+                var baseline = NewDraft();
+                EditorJsonUtility.FromJsonOverwrite(savedDraft, baseline);
+                savedDraft = EditorJsonUtility.ToJson(baseline);
+                DestroyImmediate(baseline);
+            }
             RefreshDirty();
             Undo.undoRedoPerformed += OnUndoRedo;
             saveChangesMessage = "Save changes to this level layout?";
@@ -104,10 +116,12 @@ namespace TTT.Editor.LevelPainting
             commands.Add(new Button(() => Save(false)) { text = "Save" });
             commands.Add(new Button(() => Save(true)) { text = "Save As…" });
             commands.Add(new Button(ValidateDraft) { text = "Validate" });
+            commands.Add(new Button(() => CheckSolution()) { text = "Check Solution" });
             editingLabel = new Label();
             editingLabel.style.whiteSpace = WhiteSpace.Normal;
             editingLabel.style.marginTop = editingLabel.style.marginBottom = 6f;
             rootVisualElement.Add(editingLabel);
+            rootVisualElement.Add(new Label($"Queue: {GameRules.QueueCapacity} fixed slots"));
 
             var content = Row(rootVisualElement);
             content.style.flexGrow = 1;
@@ -117,16 +131,13 @@ namespace TTT.Editor.LevelPainting
             sidebar.style.marginRight = 12f;
             content.Add(sidebar);
             idField = new TextField("Level ID") { isDelayed = true };
-            capacityField = new IntegerField("Queue capacity") { isDelayed = true };
             widthField = new IntegerField("Width") { isDelayed = true };
             heightField = new IntegerField("Height") { isDelayed = true };
             sidebar.Add(idField);
-            sidebar.Add(capacityField);
             sidebar.Add(widthField);
             sidebar.Add(heightField);
             sidebar.Add(new Button(ResizeGrid) { text = "Apply grid size" });
             idField.RegisterValueChangedCallback(_ => ChangeMetadata());
-            capacityField.RegisterValueChangedCallback(_ => ChangeMetadata());
             brushField = new EnumField("Brush", brush);
             brushField.style.marginTop = 14f;
             brushField.RegisterValueChangedCallback(evt => brush = (LevelPaintBrush)evt.newValue);
@@ -154,6 +165,28 @@ namespace TTT.Editor.LevelPainting
             validation.style.marginTop = 12f;
             validation.Q<Label>().style.whiteSpace = WhiteSpace.Normal;
             sidebar.Add(validation);
+            var limitField = new IntegerField("Search limit") { value = searchLimit, isDelayed = true };
+            limitField.tooltip = "Maximum unique states explored. Increase it if a check reaches the limit.";
+            limitField.style.marginTop = 12f;
+            limitField.RegisterValueChangedCallback(evt =>
+            {
+                searchLimit = Mathf.Max(1, evt.newValue);
+                limitField.SetValueWithoutNotify(searchLimit);
+                checkedResult = null;
+                RefreshSolutionDisplay();
+            });
+            sidebar.Add(limitField);
+            solutionStatus = new HelpBox("Check a winning sequence before saving.", HelpBoxMessageType.Info);
+            solutionStatus.Q<Label>().style.whiteSpace = WhiteSpace.Normal;
+            sidebar.Add(solutionStatus);
+            solutionFoldout = new Foldout { text = "Winning order", value = false };
+            var movesScroll = new ScrollView();
+            movesScroll.style.maxHeight = 180f;
+            solutionMoves = new Label();
+            solutionMoves.style.whiteSpace = WhiteSpace.Normal;
+            movesScroll.Add(solutionMoves);
+            solutionFoldout.Add(movesScroll);
+            sidebar.Add(solutionFoldout);
             sidebar.Query<Label>(className: "unity-base-field__label").ForEach(label =>
             {
                 label.style.minWidth = 98f;
@@ -210,7 +243,7 @@ namespace TTT.Editor.LevelPainting
         private void ChangeMetadata()
         {
             Undo.RegisterCompleteObjectUndo(draft, "Edit Level Settings");
-            draft.SetMetadata(idField.value, capacityField.value);
+            draft.SetMetadata(idField.value);
             RefreshDirty();
             ValidateDraft();
         }
@@ -238,13 +271,13 @@ namespace TTT.Editor.LevelPainting
         private void RefreshDirty()
         {
             hasUnsavedChanges = EditorJsonUtility.ToJson(draft) != savedDraft;
+            RefreshSolutionDisplay();
         }
 
         private void RefreshFields()
         {
             if (idField == null) return;
             idField.SetValueWithoutNotify(draft.LevelId);
-            capacityField.SetValueWithoutNotify(draft.QueueCapacity);
             widthField.SetValueWithoutNotify(draft.Width);
             heightField.SetValueWithoutNotify(draft.Height);
             assetField.SetValueWithoutNotify(source);
@@ -292,6 +325,43 @@ namespace TTT.Editor.LevelPainting
             var colors = Enumerable.Range(0, draft.Height).SelectMany(y => Enumerable.Range(0, draft.Width)
                 .Select(x => draft.GetColor(new Vector2Int(x, y)))).Where(color => color != null).GroupBy(color => color);
             countsLabel.text = "Cars by color\n" + string.Join("\n", colors.Select(group => $"{group.Key.name}: {group.Count()}"));
+            RefreshSolutionDisplay();
+        }
+
+        public LevelSolvabilityResult CheckSolution(bool reuseSolved = false)
+        {
+            if (reuseSolved && checkedResult != null && checkedResult.IsSolvable
+                && checkedResult.DraftSnapshot == EditorJsonUtility.ToJson(draft)
+                && LevelAssetWriter.Validate(draft).Count == 0) return checkedResult;
+            LevelSolvabilityResult result;
+            try
+            {
+                result = LevelAssetWriter.CheckSolvability(draft, Mathf.Max(1, searchLimit), explored =>
+                    EditorUtility.DisplayCancelableProgressBar("Checking level solution",
+                        $"{explored:N0} states explored", Mathf.Min(0.99f, (float)explored / Mathf.Max(1, searchLimit))));
+                checkedResult = result;
+            }
+            finally { EditorUtility.ClearProgressBar(); }
+            RefreshSolutionDisplay();
+            solutionFoldout.value = checkedResult != null && checkedResult.IsSolvable;
+            var target = solutionFoldout.value ? (VisualElement)solutionFoldout : solutionStatus;
+            target.schedule.Execute(() => target.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(target));
+            return result;
+        }
+
+        private void RefreshSolutionDisplay()
+        {
+            if (checkedResult != null && checkedResult.DraftSnapshot != EditorJsonUtility.ToJson(draft))
+                checkedResult = null;
+            if (solutionStatus == null) return;
+            solutionStatus.text = checkedResult != null ? checkedResult.Message : "Check a winning sequence before saving.";
+            solutionStatus.messageType = checkedResult == null || checkedResult.IsSolvable
+                ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning;
+            solutionFoldout.style.display = checkedResult != null && checkedResult.IsSolvable
+                ? DisplayStyle.Flex : DisplayStyle.None;
+            solutionMoves.text = checkedResult != null && checkedResult.IsSolvable
+                ? string.Join("\n", checkedResult.Solution.Select((cell, index) =>
+                    $"{index + 1}. ({cell.x}, {cell.y}) {draft.GetColor(cell)?.name}")) : "";
         }
 
         private void ResizeGrid()
@@ -352,9 +422,13 @@ namespace TTT.Editor.LevelPainting
 
         private bool Save(bool saveAs)
         {
-            var errors = LevelAssetWriter.Validate(draft);
-            if (errors.Count > 0 && !EditorUtility.DisplayDialog("Level validation",
-                string.Join("\n", errors) + "\n\nSave this unfinished layout as a draft?", "Save Draft", "Cancel")) return false;
+            var proof = CheckSolution(true);
+            if (!proof.IsSolvable || proof.DraftSnapshot != EditorJsonUtility.ToJson(draft))
+            {
+                var message = proof.IsSolvable ? "The layout changed during the check. Check the solution again." : proof.Message;
+                EditorUtility.DisplayDialog("Cannot save level", message, "OK");
+                return false;
+            }
             var path = source != null && !saveAs ? AssetDatabase.GetAssetPath(source) : "";
             if (string.IsNullOrEmpty(path))
             {
@@ -364,7 +438,7 @@ namespace TTT.Editor.LevelPainting
                 path = EditorUtility.SaveFilePanelInProject("Save Level", source != null ? source.name + "_Copy" : "Level_New", "asset", "Choose a LevelData asset location.", folder);
                 if (string.IsNullOrEmpty(path)) return false;
             }
-            try { source = LevelAssetWriter.Save(draft, path); }
+            try { source = LevelAssetWriter.Save(draft, path, proof); }
             catch (Exception error)
             {
                 EditorUtility.DisplayDialog("Save failed", error.Message, "OK");

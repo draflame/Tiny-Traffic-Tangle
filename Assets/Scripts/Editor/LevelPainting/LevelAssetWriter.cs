@@ -20,10 +20,30 @@ namespace TTT.Editor.LevelPainting
             finally { UnityEngine.Object.DestroyImmediate(temporary); }
         }
 
-        public static LevelData Save(LevelDraft draft, string path)
+        public static LevelSolvabilityResult CheckSolvability(LevelDraft draft,
+            int maxStates = LevelSolver.DefaultSearchLimit, Func<int, bool> shouldCancel = null)
+        {
+            var snapshot = EditorJsonUtility.ToJson(draft);
+            var temporary = ScriptableObject.CreateInstance<LevelData>();
+            try
+            {
+                draft.WriteTo(temporary);
+                var result = new LevelSolver().Solve(temporary, maxStates, shouldCancel);
+                result.DraftSnapshot = snapshot;
+                return result;
+            }
+            finally { UnityEngine.Object.DestroyImmediate(temporary); }
+        }
+
+        public static LevelData Save(LevelDraft draft, string path, LevelSolvabilityResult proof = null)
         {
             if (!path.StartsWith("Assets/", StringComparison.Ordinal) || !path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase))
                 throw new ArgumentException("Choose a .asset path inside Assets.", nameof(path));
+            var errors = Validate(draft);
+            if (errors.Count > 0) throw new InvalidOperationException("Level cannot be saved.\n" + string.Join("\n", errors));
+            if (proof == null || !proof.IsSolvable || proof.DraftSnapshot != EditorJsonUtility.ToJson(draft))
+                proof = CheckSolvability(draft);
+            if (!proof.IsSolvable) throw new InvalidOperationException("Level cannot be saved.\n" + proof.Message);
             var existing = AssetDatabase.LoadMainAssetAtPath(path);
             if (existing != null && !(existing is LevelData))
                 throw new ArgumentException("The destination contains another asset type.", nameof(path));

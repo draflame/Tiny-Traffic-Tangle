@@ -42,5 +42,17 @@ namespace TTT.Gameplay
 
         // Call after a future move has been accepted by both board and queue logic.
         public bool RemoveCar(Vector2Int cell) => cars.Remove(cell);
+
+        private BoardState(BoardState source)
+        {
+            Width = source.Width;
+            Height = source.Height;
+            // Terrain and exits are immutable after construction.
+            terrain = source.terrain;
+            exits = source.exits;
+            foreach (var entry in source.cars) cars.Add(entry.Key, entry.Value);
+        }
+
+        public BoardState Clone() => new BoardState(this);
     }
 }
