@@ -17,6 +17,7 @@ namespace TTT.Presentation
         public int VisibleCarCount => cars.Count;
         public bool IsConfigured => config != null && config.SlotPrefab != null;
         public GameObject SlotPrefab => config != null ? config.SlotPrefab : null;
+        public float SlotSpacing => config != null ? config.SlotSpacing : 0f;
 
         public void Build(int slotCount)
         {
