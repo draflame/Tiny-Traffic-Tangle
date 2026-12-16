@@ -47,7 +47,7 @@ namespace TTT.Presentation
         private void Restore()
         {
             transform.localPosition = restingPosition;
-            if (view != null && view.ColorDefinition != null) view.SetColor(view.ColorDefinition);
+            if (view != null) view.ClearFeedbackTint();
         }
 
         private void OnDisable() => ResetFeedback();

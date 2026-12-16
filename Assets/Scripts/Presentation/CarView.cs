@@ -9,15 +9,19 @@ namespace TTT.Presentation
         [SerializeField] private Renderer[] bodyRenderers;
         [SerializeField] private Vector2Int cell;
         [SerializeField] private CarColorDefinition colorDefinition;
+        [SerializeField, Range(0f, 1f)] private float blockedBrightness = 0.55f;
 
         private Material[] originalMaterials;
         private MaterialPropertyBlock propertyBlock;
+        private bool pathAvailable = true;
+        private Color? feedbackTint;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private static readonly int GltfBaseColorId = Shader.PropertyToID("baseColorFactor");
 
         public Vector2Int Cell => cell;
         public CarColorDefinition ColorDefinition => colorDefinition;
+        public bool IsPathAvailable => pathAvailable;
 
         private void OnEnable()
         {
@@ -47,28 +51,44 @@ namespace TTT.Presentation
                 }
             }
 
-            propertyBlock ??= new MaterialPropertyBlock();
             for (var i = 0; i < bodyRenderers.Length; i++)
             {
                 var renderer = bodyRenderers[i];
                 renderer.sharedMaterial = color.BodyMaterial != null ? color.BodyMaterial : originalMaterials[i];
-                renderer.GetPropertyBlock(propertyBlock);
-                var tint = color.BodyMaterial != null ? Color.white : color.DisplayColor;
-                propertyBlock.SetColor(BaseColorId, tint);
-                propertyBlock.SetColor(ColorId, tint);
-                propertyBlock.SetColor(GltfBaseColorId, tint);
-                renderer.SetPropertyBlock(propertyBlock);
-                propertyBlock.Clear();
             }
 
             colorDefinition = color;
+            ApplyTint();
         }
 
         public void SetFeedbackTint(Color tint)
         {
+            feedbackTint = tint;
+            ApplyTint();
+        }
+
+        public void ClearFeedbackTint()
+        {
+            feedbackTint = null;
+            ApplyTint();
+        }
+
+        public void SetPathAvailable(bool available)
+        {
+            pathAvailable = available;
+            ApplyTint();
+        }
+
+        private void ApplyTint()
+        {
+            if (colorDefinition == null || bodyRenderers == null) return;
+            var tint = feedbackTint ?? (colorDefinition.BodyMaterial != null ? Color.white : colorDefinition.DisplayColor);
+            var brightness = pathAvailable ? 1f : blockedBrightness;
+            tint = new Color(tint.r * brightness, tint.g * brightness, tint.b * brightness, tint.a);
             propertyBlock ??= new MaterialPropertyBlock();
             foreach (var renderer in bodyRenderers)
             {
+                if (renderer == null) continue;
                 renderer.GetPropertyBlock(propertyBlock);
                 propertyBlock.SetColor(BaseColorId, tint);
                 propertyBlock.SetColor(ColorId, tint);

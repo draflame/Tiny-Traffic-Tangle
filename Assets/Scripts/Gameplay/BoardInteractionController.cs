@@ -10,11 +10,11 @@ namespace TTT.Gameplay
     [DisallowMultipleComponent, RequireComponent(typeof(BoardGenerator), typeof(CarMoveAnimator))]
     public sealed class BoardInteractionController : MonoBehaviour
     {
-        [SerializeField] private BoardPathView pathView;
         [SerializeField] private QueueView queueView;
         private BoardGenerator generator;
         private readonly BoardPathfinder pathfinder = new BoardPathfinder();
         private IReadOnlyList<Vector2Int> selectedPath = Array.Empty<Vector2Int>();
+        private CarView[] boardCars = Array.Empty<CarView>();
 
         public BoardState State { get; private set; }
         public QueueState Queue { get; private set; }
@@ -46,6 +46,8 @@ namespace TTT.Gameplay
             State = new BoardState(GetComponent<LevelSetup>().Level);
             Queue = new QueueState(GameRules.QueueCapacity);
             if (queueView != null) queueView.Build(Queue.Capacity);
+            boardCars = generator.GeneratedRoot.GetComponentsInChildren<CarView>();
+            RefreshCarAvailability();
         }
 
         private void ClearBoard()
@@ -55,6 +57,7 @@ namespace TTT.Gameplay
             if (queueView != null) queueView.Clear();
             State = null;
             Queue = null;
+            boardCars = Array.Empty<CarView>();
             SetRunState(BoardInteractionState.Ready);
         }
 
@@ -62,7 +65,6 @@ namespace TTT.Gameplay
         {
             if (SelectedCar != null && SelectedCar.TryGetComponent<CarSelectionFeedback>(out var feedback))
                 feedback.ResetFeedback();
-            if (pathView != null) pathView.Clear();
             SelectedCar = null;
             SelectionStatus = CarSelectionStatus.None;
             selectedPath = Array.Empty<Vector2Int>();
@@ -85,13 +87,13 @@ namespace TTT.Gameplay
             {
                 SelectionStatus = CarSelectionStatus.PathAvailable;
                 selectedPath = path.AsReadOnly();
-                if (pathView != null) pathView.Show(selectedPath, generator);
                 if (queueView != null)
                 {
                     var spawn = new TTT.Data.CarSpawnData(car.Cell, car.ColorDefinition);
                     if (Queue.TryInsert(spawn, out var result))
                     {
                         State.RemoveCar(car.Cell);
+                        car.SetPathAvailable(true);
                         SetRunState(BoardInteractionState.Resolving);
                         StartCoroutine(ResolveMove(car, path, result));
                     }
@@ -116,10 +118,10 @@ namespace TTT.Gameplay
             yield return queueView.Arrange(result.CarsBeforeMatch);
             queueView.RegisterCar(car);
             yield return GetComponent<CarMoveAnimator>().Move(car, points, queueView.transform.rotation);
-            if (pathView != null) pathView.Clear();
             yield return queueView.RemoveMatched(result.MatchedCars);
             yield return queueView.Arrange(result.RemainingCars);
             ClearSelection();
+            RefreshCarAvailability();
             SetRunState(State.RemainingCarCount == 0 && Queue.Count == 0
                 ? BoardInteractionState.Won
                 : Queue.IsFull ? BoardInteractionState.Lost : BoardInteractionState.Ready);
@@ -130,6 +132,16 @@ namespace TTT.Gameplay
             if (RunState == state) return;
             RunState = state;
             RunStateChanged?.Invoke(state);
+        }
+
+        private void RefreshCarAvailability()
+        {
+            foreach (var car in boardCars)
+            {
+                if (car == null || !State.IsOccupied(car.Cell)
+                    || !car.transform.IsChildOf(generator.GeneratedRoot)) continue;
+                car.SetPathAvailable(pathfinder.TryFindPath(State, car.Cell, out _));
+            }
         }
 
         [ContextMenu("Restart Board")]
