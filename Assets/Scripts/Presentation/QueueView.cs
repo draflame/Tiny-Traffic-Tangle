@@ -16,6 +16,7 @@ namespace TTT.Presentation
 
         public int VisibleCarCount => cars.Count;
         public bool IsConfigured => config != null && config.SlotPrefab != null;
+        public GameObject SlotPrefab => config != null ? config.SlotPrefab : null;
 
         public void Build(int slotCount)
         {
@@ -49,14 +50,6 @@ namespace TTT.Presentation
         }
 
         public Vector3 GetSlotPosition(int index) => transform.TransformPoint(GetSlotLocal(index));
-
-        public Vector3 GetEntryPosition(Vector3 worldPosition)
-        {
-            var local = transform.InverseTransformPoint(worldPosition);
-            local.y = 0f;
-            local.z = config.EntryLaneOffset;
-            return transform.TransformPoint(local);
-        }
 
         public void RegisterCar(CarView car)
         {

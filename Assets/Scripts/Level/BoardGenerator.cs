@@ -84,8 +84,7 @@ namespace TTT.Level
 
         private static Vector3 GetPosition(Vector2Int cell, LevelData level, BoardVisualConfig config)
         {
-            return new Vector3((cell.x - (level.Width - 1) * 0.5f) * config.CellSize.x,
-                0f, (cell.y - (level.Height - 1) * 0.5f) * config.CellSize.y);
+            return new BoardGeometry(level, config.CellSize).CellToLocal(cell);
         }
 
         private static bool IsFloor(Vector2Int cell, LevelData level)
@@ -96,14 +95,12 @@ namespace TTT.Level
         private static void BuildTerrain(LevelData level, BoardVisualConfig config, Transform parent)
         {
             var padding = config.WallPadding;
-            var exits = new HashSet<Vector2Int>(level.ExitCells);
-            for (var y = -padding; y < level.Height + padding; y++)
+            for (var y = 0; y < level.Height + padding; y++)
             {
                 for (var x = -padding; x < level.Width + padding; x++)
                 {
                     var cell = new Vector2Int(x, y);
-                    // Carry the exit lane through the decorative padding to the shared road.
-                    var floor = IsFloor(cell, level) || (y < 0 && exits.Contains(new Vector2Int(x, 0)));
+                    var floor = IsFloor(cell, level);
                     var tile = Instantiate(floor ? config.FloorPrefab : config.WallPrefab, parent, false);
                     tile.name = $"{(floor ? "Floor" : "Wall")}_{x}_{y}";
                     tile.transform.localPosition = GetPosition(cell, level, config);
@@ -132,18 +129,6 @@ namespace TTT.Level
                 }
             }
 
-            // Continue both sides of each exit lane across the decorative wall padding.
-            foreach (var exit in exits)
-            {
-                for (var y = -config.WallPadding; y < 0; y++)
-                {
-                    var cell = new Vector2Int(exit.x, y);
-                    if (!exits.Contains(exit + Vector2Int.left))
-                        AddBorder(cell, Vector2Int.left, level, config, parent);
-                    if (!exits.Contains(exit + Vector2Int.right))
-                        AddBorder(cell, Vector2Int.right, level, config, parent);
-                }
-            }
         }
 
         private static void AddBorder(Vector2Int cell, Vector2Int direction,

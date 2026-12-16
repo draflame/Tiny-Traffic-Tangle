@@ -14,6 +14,7 @@ namespace TTT.Data
         [SerializeField] private GameObject borderPrefab;
         [SerializeField, Min(0.001f)] private float borderWidth = 0.1f;
         [SerializeField, Min(0.001f)] private float borderHeight = 0.12f;
+        [Tooltip("Decorative wall cells above and beside the grid. The bottom always ends at the exit row.")]
         [SerializeField, Min(0)] private int wallPadding = 1;
 
         public Vector2 CellSize => cellSize;

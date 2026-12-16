@@ -7,12 +7,13 @@ using UnityEngine;
 
 namespace TTT.Gameplay
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(BoardGenerator), typeof(CarMoveAnimator))]
+    [DisallowMultipleComponent, RequireComponent(typeof(BoardGenerator), typeof(CarMoveAnimator), typeof(BoardLayoutController))]
     public sealed class BoardInteractionController : MonoBehaviour
     {
         [SerializeField] private QueueView queueView;
         private BoardGenerator generator;
         private readonly BoardPathfinder pathfinder = new BoardPathfinder();
+        private readonly CarRouteBuilder routeBuilder = new CarRouteBuilder();
         private IReadOnlyList<Vector2Int> selectedPath = Array.Empty<Vector2Int>();
         private CarView[] boardCars = Array.Empty<CarView>();
 
@@ -45,7 +46,11 @@ namespace TTT.Gameplay
             ClearBoard();
             State = new BoardState(GetComponent<LevelSetup>().Level);
             Queue = new QueueState(GameRules.QueueCapacity);
-            if (queueView != null) queueView.Build(Queue.Capacity);
+            if (queueView != null)
+            {
+                if (TryGetComponent<BoardLayoutController>(out var layout) && layout.IsConfigured) layout.ApplyLayout();
+                queueView.Build(Queue.Capacity);
+            }
             boardCars = generator.GeneratedRoot.GetComponentsInChildren<CarView>();
             RefreshCarAvailability();
         }
@@ -73,9 +78,11 @@ namespace TTT.Gameplay
         public void SelectCar(CarView car)
         {
             if (RunState != BoardInteractionState.Ready) return;
-            if (queueView != null && (!queueView.IsConfigured || !GetComponent<CarMoveAnimator>().IsConfigured))
+            var layout = GetComponent<BoardLayoutController>();
+            if (queueView != null && (!queueView.IsConfigured || !GetComponent<CarMoveAnimator>().IsConfigured
+                || layout == null || !layout.IsConfigured))
             {
-                Debug.LogError("Queue visual config and car motion config must be assigned before moving.", this);
+                Debug.LogError("Queue visuals, car motion and board layout must be configured before moving.", this);
                 return;
             }
             ClearSelection();
@@ -107,14 +114,9 @@ namespace TTT.Gameplay
 
         private IEnumerator ResolveMove(CarView car, IReadOnlyList<Vector2Int> path, QueueInsertResult result)
         {
-            var points = new List<Vector3>();
-            foreach (var cell in path)
-                points.Add(generator.GeneratedRoot.TransformPoint(generator.CellToLocal(cell)));
+            var layout = GetComponent<BoardLayoutController>();
             var slot = queueView.GetSlotPosition(result.InsertIndex);
-            var exit = points[points.Count - 1];
-            points.Add(queueView.GetEntryPosition(exit));
-            points.Add(queueView.GetEntryPosition(slot));
-            points.Add(slot);
+            var points = routeBuilder.Build(layout.Geometry, generator.GeneratedRoot, path, layout.TransitLaneZ, slot);
             yield return queueView.Arrange(result.CarsBeforeMatch);
             queueView.RegisterCar(car);
             yield return GetComponent<CarMoveAnimator>().Move(car, points, queueView.transform.rotation);
