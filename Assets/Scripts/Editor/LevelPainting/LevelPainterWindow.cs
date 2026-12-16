@@ -20,6 +20,8 @@ namespace TTT.Editor.LevelPainting
         [SerializeField] private CarColorDefinition selectedColor;
         [SerializeField] private float zoom = 52f;
         [SerializeField] private int searchLimit = LevelSolver.DefaultSearchLimit;
+        [SerializeField] private bool addToCatalog;
+        [SerializeField] private LevelCatalog targetCatalog;
         private LevelSolvabilityResult checkedResult;
         private ObjectField assetField;
         private TextField idField;
@@ -35,6 +37,7 @@ namespace TTT.Editor.LevelPainting
         private HelpBox solutionStatus;
         private Foldout solutionFoldout;
         private Label solutionMoves;
+        private HelpBox catalogStatus;
         private int strokeUndoGroup;
 
         public LevelDraft Draft => draft;
@@ -117,6 +120,32 @@ namespace TTT.Editor.LevelPainting
             commands.Add(new Button(() => Save(true)) { text = "Save As…" });
             commands.Add(new Button(ValidateDraft) { text = "Validate" });
             commands.Add(new Button(() => CheckSolution()) { text = "Check Solution" });
+            var catalogRow = Row(rootVisualElement);
+            var catalogToggle = new Toggle("Add to Catalog") { value = addToCatalog, name = "add-to-catalog" };
+            catalogToggle.tooltip = "After a successful save, append the level if it is not already in the selected catalog.";
+            catalogRow.Add(catalogToggle);
+            var catalogField = new ObjectField("Target Catalog")
+            {
+                objectType = typeof(LevelCatalog), allowSceneObjects = false,
+                value = targetCatalog, name = "target-catalog"
+            };
+            catalogField.style.flexGrow = 1;
+            catalogField.style.marginLeft = 12f;
+            catalogField.SetEnabled(addToCatalog);
+            catalogRow.Add(catalogField);
+            catalogStatus = new HelpBox("", HelpBoxMessageType.Info) { name = "catalog-status" };
+            rootVisualElement.Add(catalogStatus);
+            catalogToggle.RegisterValueChangedCallback(evt =>
+            {
+                addToCatalog = evt.newValue;
+                catalogField.SetEnabled(addToCatalog);
+                RefreshCatalogStatus();
+            });
+            catalogField.RegisterValueChangedCallback(evt =>
+            {
+                targetCatalog = evt.newValue as LevelCatalog;
+                RefreshCatalogStatus();
+            });
             editingLabel = new Label();
             editingLabel.style.whiteSpace = WhiteSpace.Normal;
             editingLabel.style.marginTop = editingLabel.style.marginBottom = 6f;
@@ -282,6 +311,7 @@ namespace TTT.Editor.LevelPainting
             heightField.SetValueWithoutNotify(draft.Height);
             assetField.SetValueWithoutNotify(source);
             editingLabel.text = source != null ? "Editing " + AssetDatabase.GetAssetPath(source) : "New level draft";
+            RefreshCatalogStatus();
             grid.SetDraft(draft, zoom);
             cellLabel.text = "Bottom-left cell is (0, 0).";
             ValidateDraft();
@@ -422,6 +452,15 @@ namespace TTT.Editor.LevelPainting
 
         private bool Save(bool saveAs)
         {
+            if (addToCatalog)
+            {
+                try { LevelCatalogWriter.ValidateTarget(targetCatalog); }
+                catch (Exception error)
+                {
+                    EditorUtility.DisplayDialog("Cannot save level", error.Message, "OK");
+                    return false;
+                }
+            }
             var proof = CheckSolution(true);
             if (!proof.IsSolvable || proof.DraftSnapshot != EditorJsonUtility.ToJson(draft))
             {
@@ -438,7 +477,7 @@ namespace TTT.Editor.LevelPainting
                 path = EditorUtility.SaveFilePanelInProject("Save Level", source != null ? source.name + "_Copy" : "Level_New", "asset", "Choose a LevelData asset location.", folder);
                 if (string.IsNullOrEmpty(path)) return false;
             }
-            try { source = LevelAssetWriter.Save(draft, path, proof); }
+            try { source = LevelAssetWriter.Save(draft, path, proof, addToCatalog ? targetCatalog : null); }
             catch (Exception error)
             {
                 EditorUtility.DisplayDialog("Save failed", error.Message, "OK");
@@ -449,6 +488,17 @@ namespace TTT.Editor.LevelPainting
             hasUnsavedChanges = false;
             RefreshFields();
             return true;
+        }
+
+        private void RefreshCatalogStatus()
+        {
+            if (catalogStatus == null) return;
+            catalogStatus.style.display = addToCatalog ? DisplayStyle.Flex : DisplayStyle.None;
+            var index = LevelCatalogWriter.IndexOf(targetCatalog, source);
+            catalogStatus.messageType = targetCatalog == null ? HelpBoxMessageType.Warning : HelpBoxMessageType.Info;
+            catalogStatus.text = targetCatalog == null ? "Choose a target catalog before saving."
+                : index >= 0 ? $"Already in {targetCatalog.name} at index {index}. Save keeps its position; Save As adds the copy at the end."
+                : $"A successful save appends this level to {targetCatalog.name}. Existing entries keep their order.";
         }
 
         public override void SaveChanges()

@@ -35,8 +35,10 @@ namespace TTT.Editor.LevelPainting
             finally { UnityEngine.Object.DestroyImmediate(temporary); }
         }
 
-        public static LevelData Save(LevelDraft draft, string path, LevelSolvabilityResult proof = null)
+        public static LevelData Save(LevelDraft draft, string path, LevelSolvabilityResult proof = null,
+            LevelCatalog catalog = null)
         {
+            if (catalog != null) LevelCatalogWriter.ValidateTarget(catalog);
             if (!path.StartsWith("Assets/", StringComparison.Ordinal) || !path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase))
                 throw new ArgumentException("Choose a .asset path inside Assets.", nameof(path));
             var errors = Validate(draft);
@@ -69,6 +71,7 @@ namespace TTT.Editor.LevelPainting
                 EditorUtility.SetDirty(level);
             }
             AssetDatabase.SaveAssetIfDirty(level);
+            if (catalog != null) LevelCatalogWriter.AddIfMissing(catalog, level);
             return level;
         }
     }
