@@ -108,3 +108,20 @@ Tài liệu này ghi nhận phần booster của phiên làm việc này; các l
 - AudioConfig có slot nhạc Menu/Gameplay, click, xe chạy, thắng/thua; chưa có clip nên hiện im lặng.
 - Kiểm tra: 11 nhóm Settings; 23 nhóm runtime Menu/Settings; 23 Lives + 20 Economy hồi quy; mở trực tiếp Gameplay; kiểm tra ảnh popup. Console không có lỗi.
 - Khôi phục save/prefs sau test, dừng Play Mode và mở Menu scene. Chưa build APK/Web; phần triển khai mới chưa commit.
+
+## 2026-12-18 — Tách nhóm manager trong Gameplay
+
+- Tách Level thành GameplaySystems prefab với BoardSystem, LevelManager, BoardManager, InputManager, AnimationManager, BoosterManager, SessionManager, EnvironmentManager và SceneManager.
+- Giữ BoardRoot/Queue/anchor hiệu ứng trong Views; prefab không chứa map/xe/slot được sinh sẵn, UI và service lưu bền vẫn riêng.
+- Thay liên kết GetComponent xuyên nhóm bằng serialized references, remap các UI/presenter hiện có và giữ config/scene override.
+- Thêm nhãn Config/Dependencies trong Inspector; camera input có fallback MainCamera để dùng prefab ở scene mới.
+- Sửa lưu reference preview trong prefab instance và dọn preview cũ khi thiếu reference, tránh sinh chồng map/collider sau khi mở lại scene.
+- Kiểm tra prefab wiring, 8 nhóm save/reload preview, 14 nhóm runtime prefab độc lập gồm 4 booster/Revive/consume và 23 nhóm Menu/Settings.
+- Giữ nguyên dữ liệu level/UI/render settings đang sửa của người dùng; tài liệu tại Docs/GAMEPLAY_HIERARCHY.md. Chưa commit/build.
+
+## 2026-12-18 — Label level trong GameplayCanvas
+
+- Thêm LevelTitleView trên LevelText trong prefab GameplayCanvas; gán TMP_Text nội bộ và LevelCatalogLoader ở scene Gameplay.
+- Thêm event LevelLoaded để cập nhật dạng Level 5 theo catalog index + 1, không phụ thuộc tên file SO.
+- Đạt 6 kiểm tra Play Mode: vào màn, tải màn 4, Next sang 5, chơi lại, tải sai index và bật lại view; Console không lỗi.
+- Khôi phục save/progress sau test, dừng Play Mode; chưa commit.

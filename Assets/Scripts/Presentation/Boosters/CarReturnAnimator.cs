@@ -15,7 +15,7 @@ namespace TTT.Presentation.Boosters
         public IEnumerator Play(BoosterActionPlan plan, BoardInteractionController controller)
         {
             var generator = controller.Generator;
-            var layout = controller.GetComponent<BoardLayoutController>();
+            var layout = controller.Layout;
             foreach (var record in plan.Returns)
             {
                 var car = controller.GetCarView(record.Car.Cell);
@@ -25,7 +25,7 @@ namespace TTT.Presentation.Boosters
                 var points = new CarRouteBuilder().Build(layout.Geometry, generator.GeneratedRoot,
                     record.Path, layout.TransitLaneZ, car.transform.position);
                 points.Reverse();
-                yield return controller.GetComponent<CarMoveAnimator>().Move(car, points,
+                yield return controller.MoveAnimator.Move(car, points,
                     generator.GeneratedRoot.rotation, playEffects: false,
                     timeMultiplier: config != null ? config.ReturnSpeedMultiplier : 1f,
                     alignBeforeMove: true, reverseFacing: true);

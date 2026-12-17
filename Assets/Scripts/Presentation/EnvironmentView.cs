@@ -5,23 +5,21 @@ using UnityEngine.Rendering;
 
 namespace TTT.Presentation
 {
-    [ExecuteAlways, DisallowMultipleComponent, RequireComponent(typeof(BoardLayoutController))]
+    [ExecuteAlways, DisallowMultipleComponent]
     public sealed class EnvironmentView : MonoBehaviour
     {
-        [SerializeField] private EnvironmentConfig config;
+        [Header("Config"), SerializeField] private EnvironmentConfig config;
         [SerializeField] private Camera targetCamera;
         [SerializeField, HideInInspector] private Transform generatedRoot;
-        private BoardLayoutController layout;
-        private LevelSetup setup;
+        [Header("Dependencies"), SerializeField] private BoardLayoutController layout;
+        [SerializeField] private LevelSetup setup;
 
         public Transform GeneratedRoot => generatedRoot;
         public Rect CoverageBounds { get; private set; }
 
         private void OnEnable()
         {
-            layout = GetComponent<BoardLayoutController>();
-            setup = GetComponent<LevelSetup>();
-            layout.LayoutChanged += Refresh;
+            if (layout != null) layout.LayoutChanged += Refresh;
             Refresh();
         }
 
@@ -44,6 +42,7 @@ namespace TTT.Presentation
             {
                 generatedRoot = new GameObject("GeneratedEnvironment").transform;
                 generatedRoot.SetParent(setup.BoardRoot, false);
+                EditorPreviewPersistence.Record(this);
             }
             if (!generatedRoot.gameObject.activeSelf) generatedRoot.gameObject.SetActive(true);
             var visual = setup.VisualConfig;

@@ -58,15 +58,22 @@ namespace TTT.Level
             generatedRoot = nextRoot;
             if (Application.isPlaying) generatedInPlayMode = true;
             BoardGenerated?.Invoke();
+            EditorPreviewPersistence.Record(this);
         }
 
         [ContextMenu("Clear Board")]
         public void Clear()
         {
+            if (generatedRoot == null)
+            {
+                var boardRoot = GetComponent<LevelSetup>().BoardRoot;
+                if (boardRoot != null) generatedRoot = boardRoot.Find("GeneratedBoard");
+            }
             if (generatedRoot == null) return;
             Release(generatedRoot.gameObject);
             generatedRoot = null;
             BoardCleared?.Invoke();
+            EditorPreviewPersistence.Record(this);
         }
 
         public Vector3 CellToLocal(Vector2Int cell)

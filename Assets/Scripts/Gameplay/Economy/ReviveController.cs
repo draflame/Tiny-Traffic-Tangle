@@ -8,12 +8,12 @@ using TTT.Presentation.Boosters;
 using UnityEngine;
 namespace TTT.Gameplay.Economy
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(BoardInteractionController), typeof(CarReturnAnimator))]
+    [DisallowMultipleComponent]
     public sealed class ReviveController : MonoBehaviour
     {
-        [SerializeField] private ReviveConfig config;
-        private BoardInteractionController board;
-        private CarReturnAnimator animator;
+        [Header("Config"), SerializeField] private ReviveConfig config;
+        [Header("Dependencies"), SerializeField] private BoardInteractionController board;
+        [SerializeField] private CarReturnAnimator animator;
         private GameSession observed, operation;
         public int UsesThisAttempt { get; private set; }
         public int Price => config != null ? config.GetPrice(UsesThisAttempt) : 0;
@@ -22,7 +22,7 @@ namespace TTT.Gameplay.Economy
         public event Action Changed;
         private void OnEnable()
         {
-            board = GetComponent<BoardInteractionController>(); animator = GetComponent<CarReturnAnimator>();
+            if (board == null) return;
             board.SessionReset += ResetOperation; board.StateChanged += Refresh;
         }
         private void OnDisable()

@@ -1,14 +1,14 @@
 using UnityEngine;
 namespace TTT.Gameplay
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(BoardInteractionController))]
+    [DisallowMultipleComponent]
     public sealed class GameplayPauseController : MonoBehaviour
     {
-        private BoardInteractionController board;
+        [SerializeField] private BoardInteractionController board;
+        public BoardInteractionController Board => board;
         private bool paused;
         private float previousScale;
         public bool IsPaused => paused;
-        private void Awake() => board = GetComponent<BoardInteractionController>();
         public bool TryPause()
         {
             if (paused) return true;

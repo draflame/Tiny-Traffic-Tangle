@@ -4,17 +4,17 @@ using TTT.Level;
 using UnityEngine;
 namespace TTT.Gameplay.Economy
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(BoardInteractionController))]
+    [DisallowMultipleComponent]
     public sealed class LevelRewardController : MonoBehaviour
     {
-        [SerializeField] private LevelRewardConfig config;
-        private BoardInteractionController board;
+        [Header("Config"), SerializeField] private LevelRewardConfig config;
+        [Header("Dependencies"), SerializeField] private BoardInteractionController board;
         private GameSession observed;
         public bool RewardSettled { get; private set; }
         public int RewardAmount { get; private set; }
         public string Message { get; private set; } = "";
         public event Action Changed;
-        private void OnEnable() { board = GetComponent<BoardInteractionController>(); board.StateChanged += Refresh; }
+        private void OnEnable() { if (board != null) board.StateChanged += Refresh; }
         private void Start() => Refresh();
         private void OnDisable() { if (board != null) board.StateChanged -= Refresh; }
         private void Refresh()
@@ -29,7 +29,7 @@ namespace TTT.Gameplay.Economy
             if (board.RunState != BoardInteractionState.Won || RewardSettled || EconomyHost.Instance == null) return;
             var source = board.Session;
             var service = new LevelRewardService(EconomyHost.Instance.Transactions, config);
-            var settled = service.TryClaim(GetComponent<LevelSetup>().Level, out var amount, out var reason);
+            var settled = service.TryClaim(board.Setup.Level, out var amount, out var reason);
             if (board.Session != source) return;
             RewardSettled = settled;
             RewardAmount = amount; Message = reason ?? ""; Changed?.Invoke();

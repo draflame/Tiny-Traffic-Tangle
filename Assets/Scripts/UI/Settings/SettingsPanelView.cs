@@ -44,7 +44,7 @@ namespace TTT.UI.Settings
         private void Update()
         {
             if (openButton != null) openButton.interactable = (flow == null || !flow.IsLoading)
-                && (pause == null || pause.GetComponent<BoardInteractionController>().RunState != BoardInteractionState.Resolving);
+                && (pause == null || pause.Board.RunState != BoardInteractionState.Resolving);
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) { if (IsOpen) Close(); else Open(); }
         }
         public void Open()
@@ -72,7 +72,7 @@ namespace TTT.UI.Settings
             volumeText.text = "VOLUME  " + Mathf.RoundToInt(data.MasterVolume * 100) + "%";
             homeButton.gameObject.SetActive(pause != null); homeHint.gameObject.SetActive(pause != null);
             if (resumeLabel != null) resumeLabel.text = pause != null ? "RESUME" : "CLOSE";
-            if (pause != null) homeHint.text = pause.GetComponent<BoardInteractionController>().RunState == BoardInteractionState.Won
+            if (pause != null) homeHint.text = pause.Board.RunState == BoardInteractionState.Won
                 ? "Level complete. No life lost." : "Leaving an unfinished played level costs 1 life.";
             messageText.text = flow != null ? flow.Message : "";
             var enabled = flow == null || !flow.IsLoading;

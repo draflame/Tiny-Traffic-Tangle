@@ -27,7 +27,7 @@ namespace TTT.Navigation
         public bool TryHome()
         {
             if (config == null || !CanLoad(config.MenuScene)) return false;
-            var board = attempt != null ? attempt.GetComponent<BoardInteractionController>() : null;
+            var board = attempt != null ? attempt.Board : null;
             if (board != null && board.RunState == BoardInteractionState.Resolving) return Fail("Please wait for the cars.");
             if (board != null && board.RunState == BoardInteractionState.Won && reward != null && !reward.RewardSettled) return Fail("Save your level reward before leaving.");
             if (attempt != null && !attempt.TryLeave(out var reason)) return Fail(reason);

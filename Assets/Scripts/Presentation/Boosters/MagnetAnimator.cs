@@ -19,8 +19,8 @@ namespace TTT.Presentation.Boosters
         public IEnumerator Play(BoosterActionPlan plan, BoardInteractionController controller)
         {
             Cancel();
-            var setup = controller.GetComponent<LevelSetup>();
-            var layout = controller.GetComponent<BoardLayoutController>();
+            var setup = controller.Setup;
+            var layout = controller.Layout;
             if (magnetTarget == null)
             {
                 magnetTarget = new GameObject("MagnetTarget").transform;

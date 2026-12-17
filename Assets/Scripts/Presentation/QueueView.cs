@@ -37,6 +37,7 @@ namespace TTT.Presentation
                 slot.name = $"Slot_{i}";
                 slot.transform.localPosition = GetSlotLocal(i);
             }
+            EditorPreviewPersistence.Record(this);
         }
 
         public void Clear()
@@ -44,8 +45,10 @@ namespace TTT.Presentation
             CancelAnimations();
             cars.Clear();
             carsRoot = null;
+            if (generatedRoot == null) generatedRoot = transform.Find("GeneratedQueue");
             if (generatedRoot != null) Release(generatedRoot.gameObject);
             generatedRoot = null;
+            EditorPreviewPersistence.Record(this);
         }
 
         private Vector3 GetSlotLocal(int index)

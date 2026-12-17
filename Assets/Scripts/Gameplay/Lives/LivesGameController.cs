@@ -3,10 +3,11 @@ using TTT.Gameplay.Economy;
 using UnityEngine;
 namespace TTT.Gameplay.Lives
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(BoardInteractionController))]
+    [DisallowMultipleComponent]
     public sealed class LivesGameController : MonoBehaviour
     {
-        private BoardInteractionController board;
+        [SerializeField] private BoardInteractionController board;
+        public BoardInteractionController Board => board;
         private LivesService lives;
         private GameSession observed;
         private string attemptId = "", pendingClose = "";
@@ -15,7 +16,8 @@ namespace TTT.Gameplay.Lives
         public event Action Changed;
         private void OnEnable()
         {
-            closing = false; board = GetComponent<BoardInteractionController>();
+            closing = false;
+            if (board == null) return;
             lives = EconomyHost.Instance?.Lives;
             board.SessionReset += CloseCurrent; board.StateChanged += Refresh; board.RunStateChanged += OnPhase;
             board.PlayerActionRequested += Authorize;

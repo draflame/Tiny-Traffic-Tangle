@@ -9,6 +9,7 @@ namespace TTT.Input
     [DisallowMultipleComponent]
     public sealed class CarPointerInput : MonoBehaviour
     {
+        [Tooltip("Optional. Uses the MainCamera-tagged camera when empty.")]
         [SerializeField] private Camera inputCamera;
         [SerializeField] private BoardInteractionController controller;
         [SerializeField] private LayerMask carLayers = ~0;
@@ -36,8 +37,9 @@ namespace TTT.Input
 
         public void SelectAtScreenPosition(Vector2 screenPosition)
         {
-            if (inputCamera == null || controller == null) return;
-            var ray = inputCamera.ScreenPointToRay(screenPosition);
+            var camera = inputCamera != null ? inputCamera : Camera.main;
+            if (camera == null || controller == null) return;
+            var ray = camera.ScreenPointToRay(screenPosition);
             if (Physics.Raycast(ray, out var hit, Mathf.Infinity, carLayers, QueryTriggerInteraction.Ignore))
             {
                 var car = hit.collider.GetComponentInParent<CarView>();

@@ -9,7 +9,8 @@ namespace TTT.Presentation
     [DisallowMultipleComponent]
     public sealed class CarMoveAnimator : MonoBehaviour
     {
-        [SerializeField] private CarMotionConfig config;
+        [Header("Config"), SerializeField] private CarMotionConfig config;
+        [Header("Dependencies"), SerializeField] private LevelSetup setup;
         private CarExhaustView activeExhaust;
         private CarMotionFeedback activeFeedback;
         public bool IsConfigured => config != null;
@@ -28,7 +29,6 @@ namespace TTT.Presentation
             CurrentSpeed = 0f;
             var path = new CarMotionPath(car.transform.position, points);
             var travelled = 0f;
-            var setup = GetComponent<LevelSetup>();
             var boardFrame = setup != null ? setup.BoardRoot : null;
             var up = boardFrame != null ? boardFrame.up : transform.up;
             var edgeZ = setup != null ? new BoardGeometry(setup.Level, setup.VisualConfig.CellSize).BottomEdgeZ

@@ -8,11 +8,14 @@ using UnityEngine;
 
 namespace TTT.Gameplay
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(BoardGenerator), typeof(CarMoveAnimator), typeof(BoardLayoutController))]
+    [DisallowMultipleComponent]
     public sealed class BoardInteractionController : MonoBehaviour
     {
-        [SerializeField] private QueueView queueView;
-        private BoardGenerator generator;
+        [Header("Views"), SerializeField] private QueueView queueView;
+        [Header("Dependencies")]
+        [SerializeField] private BoardGenerator generator;
+        [SerializeField] private BoardLayoutController layout;
+        [SerializeField] private CarMoveAnimator moveAnimator;
         private readonly BoardPathfinder pathfinder = new BoardPathfinder();
         private readonly CarRouteBuilder routeBuilder = new CarRouteBuilder();
         private IReadOnlyList<Vector2Int> selectedPath = Array.Empty<Vector2Int>();
@@ -23,6 +26,9 @@ namespace TTT.Gameplay
         public QueueState Queue => Session?.Queue;
         public BoardInteractionState RunState => Session?.Phase ?? BoardInteractionState.Ready;
         public BoardGenerator Generator => generator;
+        public LevelSetup Setup => generator.GetComponent<LevelSetup>();
+        public BoardLayoutController Layout => layout;
+        public CarMoveAnimator MoveAnimator => moveAnimator;
         public QueueView QueueView => queueView;
         public event Action<BoardInteractionState> RunStateChanged;
         public event Action StateChanged;
@@ -54,7 +60,7 @@ namespace TTT.Gameplay
 
         private void OnEnable()
         {
-            generator = GetComponent<BoardGenerator>();
+            if (generator == null) return;
             generator.BoardGenerated += ResetBoard;
             generator.BoardCleared += ClearBoard;
             if (generator.GeneratedRoot != null) ResetBoard();
@@ -62,6 +68,7 @@ namespace TTT.Gameplay
 
         private void OnDisable()
         {
+            if (generator == null) return;
             generator.BoardGenerated -= ResetBoard;
             generator.BoardCleared -= ClearBoard;
             if (Application.isPlaying) ClearBoard();
@@ -71,10 +78,10 @@ namespace TTT.Gameplay
         private void ResetBoard()
         {
             ClearBoard();
-            Session = new GameSession(GetComponent<LevelSetup>().Level);
+            Session = new GameSession(Setup.Level);
             if (queueView != null)
             {
-                if (TryGetComponent<BoardLayoutController>(out var layout) && layout.IsConfigured) layout.ApplyLayout();
+                if (layout != null && layout.IsConfigured) layout.ApplyLayout();
                 queueView.Build(Queue.Capacity);
             }
             foreach (var car in generator.GeneratedRoot.GetComponentsInChildren<CarView>()) carViews[car.Cell] = car;
@@ -86,7 +93,7 @@ namespace TTT.Gameplay
         {
             StopAllCoroutines();
             SessionReset?.Invoke();
-            GetComponent<CarMoveAnimator>().ClearEffects();
+            moveAnimator.ClearEffects();
             ClearSelection();
             if (queueView != null) queueView.Clear();
             var previous = RunState;
@@ -108,8 +115,7 @@ namespace TTT.Gameplay
         public void SelectCar(CarView car)
         {
             if (ActionsBlocked || RunState != BoardInteractionState.Ready) return;
-            var layout = GetComponent<BoardLayoutController>();
-            if (queueView != null && (!queueView.IsConfigured || !GetComponent<CarMoveAnimator>().IsConfigured
+            if (queueView != null && (!queueView.IsConfigured || moveAnimator == null || !moveAnimator.IsConfigured
                 || layout == null || !layout.IsConfigured))
             {
                 Debug.LogError("Queue visuals, car motion and board layout must be configured before moving.", this);
@@ -144,12 +150,11 @@ namespace TTT.Gameplay
 
         private IEnumerator ResolveMove(CarView car, IReadOnlyList<Vector2Int> path, QueueInsertResult result)
         {
-            var layout = GetComponent<BoardLayoutController>();
             var slot = queueView.GetSlotPosition(result.InsertIndex);
             var points = routeBuilder.Build(layout.Geometry, generator.GeneratedRoot, path, layout.TransitLaneZ, slot);
             yield return queueView.Arrange(result.CarsBeforeMatch);
             queueView.RegisterCar(car);
-            yield return GetComponent<CarMoveAnimator>().Move(car, points, queueView.transform.rotation);
+            yield return moveAnimator.Move(car, points, queueView.transform.rotation);
             yield return queueView.RemoveMatched(result.MatchedCars);
             foreach (var matched in result.MatchedCars) carViews.Remove(matched.Cell);
             yield return queueView.Arrange(result.RemainingCars);
@@ -205,7 +210,7 @@ namespace TTT.Gameplay
             generator.RebuildCarViews(State.Cars);
             queueView.Build(Queue.Capacity); carViews.Clear();
             foreach (var car in generator.GeneratedRoot.GetComponentsInChildren<CarView>()) carViews[car.Cell] = car;
-            var setup = GetComponent<LevelSetup>();
+            var setup = Setup;
             for (var i = 0; i < Queue.Cars.Count; i++)
             {
                 var spawn = Queue.Cars[i];
@@ -220,7 +225,7 @@ namespace TTT.Gameplay
         [ContextMenu("Restart Board")]
         public void RestartBoard()
         {
-            GetComponent<BoardGenerator>().Generate();
+            generator.Generate();
             if (!Application.isPlaying && queueView != null)
                 queueView.Build(GameRules.QueueCapacity);
         }

@@ -5,17 +5,19 @@ using UnityEngine;
 namespace TTT.Level
 {
     [DefaultExecutionOrder(-100)]
-    [DisallowMultipleComponent, RequireComponent(typeof(LevelSetup), typeof(BoardGenerator))]
+    [DisallowMultipleComponent]
     public sealed class LevelCatalogLoader : MonoBehaviour
     {
         [SerializeField] private LevelCatalog catalog;
         [SerializeField, Min(0)] private int startingLevelIndex;
         [SerializeField] private bool loadOnStart = true;
+        [Header("Dependencies"), SerializeField] private BoardGenerator generator;
         private int currentLevelIndex = -1;
         private bool loading;
+        public event Action<int> LevelLoaded;
 
         public int CurrentLevelIndex => currentLevelIndex;
-        public LevelData CurrentLevel => GetComponent<LevelSetup>().Level;
+        public LevelData CurrentLevel => generator.GetComponent<LevelSetup>().Level;
         public bool IsLastLevel => currentLevelIndex >= 0 && catalog != null
             && currentLevelIndex == catalog.Count - 1;
         public bool HasNextLevel => currentLevelIndex >= 0 && catalog != null
@@ -45,7 +47,7 @@ namespace TTT.Level
                 return false;
             }
 
-            var generator = GetComponent<BoardGenerator>();
+            if (generator == null) { error = "Board generator is missing."; return false; }
             var previousRoot = generator.GeneratedRoot;
             loading = true;
             try
@@ -53,12 +55,17 @@ namespace TTT.Level
                 generator.Generate(level);
                 currentLevelIndex = index;
                 if (Application.isPlaying) TTT.Persistence.LevelProgressStore.Save(index);
+                NotifyLevelLoaded();
                 return true;
             }
             catch (Exception exception)
             {
                 // Keep the index consistent if a subscriber failed after the board was committed.
-                if (generator.GeneratedRoot != previousRoot && CurrentLevel == level) currentLevelIndex = index;
+                if (generator.GeneratedRoot != previousRoot && CurrentLevel == level)
+                {
+                    currentLevelIndex = index;
+                    NotifyLevelLoaded();
+                }
                 error = exception.Message;
                 return false;
             }
@@ -70,6 +77,14 @@ namespace TTT.Level
             if (TryLoadLevel(index, out var error)) return true;
             Debug.LogWarning(error, this);
             return false;
+        }
+
+        private void NotifyLevelLoaded()
+        {
+            if (LevelLoaded == null) return;
+            foreach (Action<int> listener in LevelLoaded.GetInvocationList())
+                try { listener(currentLevelIndex); }
+                catch (Exception exception) { Debug.LogWarning("Level display listener: " + exception.Message, this); }
         }
 
         public bool LoadNextLevel() => HasNextLevel && LoadLevel(currentLevelIndex + 1);

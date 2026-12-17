@@ -7,13 +7,16 @@ using UnityEngine;
 
 namespace TTT.Gameplay.Boosters
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(BoardInteractionController))]
+    [DisallowMultipleComponent]
     public sealed class BoosterController : MonoBehaviour
     {
-        [SerializeField] private BoosterRulesConfig rules;
+        [Header("Config"), SerializeField] private BoosterRulesConfig rules;
         [SerializeField] private BoosterCatalog catalog;
         [SerializeField] private BoosterInventoryHost inventoryHost;
-        private BoardInteractionController board;
+        [Header("Dependencies"), SerializeField] private BoardInteractionController board;
+        [SerializeField] private CarReturnAnimator returnAnimator;
+        [SerializeField] private ShuffleAnimator shuffleAnimator;
+        [SerializeField] private MagnetAnimator magnetAnimator;
         private Dictionary<BoosterType, IBoosterAction> actions;
         private Dictionary<BoosterType, IBoosterAnimation> animations;
         private GameSession operation;
@@ -24,13 +27,13 @@ namespace TTT.Gameplay.Boosters
         public string GetTitle(BoosterType type) => catalog != null && catalog.Find(type) != null ? catalog.Find(type).DisplayName : type.ToString();
         private void OnEnable()
         {
-            board = GetComponent<BoardInteractionController>();
+            if (board == null) return;
             actions = new Dictionary<BoosterType, IBoosterAction> {
                 { BoosterType.Undo, new UndoBooster() }, { BoosterType.SuperUndo, new SuperUndoBooster() },
                 { BoosterType.Shuffle, new ShuffleBooster() }, { BoosterType.Magnet, new MagnetBooster() } };
             animations = new Dictionary<BoosterType, IBoosterAnimation> {
-                { BoosterType.Undo, GetComponent<CarReturnAnimator>() }, { BoosterType.SuperUndo, GetComponent<CarReturnAnimator>() },
-                { BoosterType.Shuffle, GetComponent<ShuffleAnimator>() }, { BoosterType.Magnet, GetComponent<MagnetAnimator>() } };
+                { BoosterType.Undo, returnAnimator }, { BoosterType.SuperUndo, returnAnimator },
+                { BoosterType.Shuffle, shuffleAnimator }, { BoosterType.Magnet, magnetAnimator } };
             board.StateChanged += Notify;
             board.SessionReset += ResetOperation;
         }
