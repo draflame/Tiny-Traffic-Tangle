@@ -29,6 +29,13 @@ namespace TTT.Gameplay
         public event Action SessionReset;
         public event Func<bool> PlayerActionRequested;
         public bool InputLocked { get; private set; }
+        public bool IsPaused { get; private set; }
+        public bool ActionsBlocked => InputLocked || IsPaused;
+        public void SetPaused(bool paused)
+        {
+            if (IsPaused == paused) return;
+            IsPaused = paused; if (paused) ClearSelection(); StateChanged?.Invoke();
+        }
         public void SetInputLocked(bool locked)
         {
             if (InputLocked == locked) return;
@@ -36,10 +43,10 @@ namespace TTT.Gameplay
         }
         public bool TryAuthorizePlayerAction()
         {
-            if (InputLocked) return false;
+            if (ActionsBlocked) return false;
             if (PlayerActionRequested != null) foreach (Func<bool> guard in PlayerActionRequested.GetInvocationList())
                 if (!guard()) return false;
-            return !InputLocked;
+            return !ActionsBlocked;
         }
         public CarView SelectedCar { get; private set; }
         public CarSelectionStatus SelectionStatus { get; private set; }
@@ -100,7 +107,7 @@ namespace TTT.Gameplay
 
         public void SelectCar(CarView car)
         {
-            if (InputLocked || RunState != BoardInteractionState.Ready) return;
+            if (ActionsBlocked || RunState != BoardInteractionState.Ready) return;
             var layout = GetComponent<BoardLayoutController>();
             if (queueView != null && (!queueView.IsConfigured || !GetComponent<CarMoveAnimator>().IsConfigured
                 || layout == null || !layout.IsConfigured))
@@ -174,7 +181,7 @@ namespace TTT.Gameplay
 
         public bool TryBeginBooster(GameSession source, int revision)
         {
-            if (InputLocked || Session != source || source.Revision != revision
+            if (ActionsBlocked || Session != source || source.Revision != revision
                 || (RunState != BoardInteractionState.Ready && RunState != BoardInteractionState.Lost)) return false;
             ClearSelection(); SetRunState(BoardInteractionState.Resolving); return true;
         }

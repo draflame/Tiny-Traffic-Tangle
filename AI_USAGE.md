@@ -97,3 +97,14 @@ Tài liệu này ghi nhận phần booster của phiên làm việc này; các l
 - Sửa bản sinh có lỗ alpha giữa panel bằng imagegen; giữ riêng các bản nháp ngoài repo.
 - Lưu PNG tại Assets/Textures, import Sprite riêng tên, Base có border 9-slice; không chỉnh pixel bằng script.
 - Ghi prompt và hướng dẫn Image Simple/Sliced tại ArtSource/UI/PANELS.md; chưa thay scene/prefab hoặc nối logic popup.
+
+## 2026-12-17 — Menu, Settings và âm thanh
+
+- Commit mốc Lives + bộ asset UI trước khi triển khai: c6535ac.
+- Tạo Menu_Scene đầu build list: Play, Coins, Shop và Lives; nhớ catalog entry vừa tải. Gameplay vẫn mở trực tiếp được.
+- Tạo prefab SettingsUI dùng chung, toggle Music/Sound và master volume lưu PlayerPrefs; config SO, DTO, store, service, audio host, navigation và view tách file.
+- Dùng asset UI AI đã tạo, thêm popup DOTween chạy unscaled và safe area; ẩn nút Shop/Lives trong Gameplay, giữ popup hết mạng/Revive.
+- Nút Home lưu kết thúc lượt qua Lives trước khi đổi scene, không chuyển nếu lưu lỗi; ngăn trừ lặp, giữ luật thắng/untouched không mất mạng.
+- AudioConfig có slot nhạc Menu/Gameplay, click, xe chạy, thắng/thua; chưa có clip nên hiện im lặng.
+- Kiểm tra: 11 nhóm Settings; 23 nhóm runtime Menu/Settings; 23 Lives + 20 Economy hồi quy; mở trực tiếp Gameplay; kiểm tra ảnh popup. Console không có lỗi.
+- Khôi phục save/prefs sau test, dừng Play Mode và mở Menu scene. Chưa build APK/Web; phần triển khai mới chưa commit.

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d196e0fbe059f843b2a553931976601, type: 3}
+  m_Name: AudioConfig
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Data.Audio.AudioConfig
+  menuMusic: {fileID: 0}
+  gameplayMusic: {fileID: 0}
+  buttonClick: {fileID: 0}
+  carMove: {fileID: 0}
+  win: {fileID: 0}
+  lose: {fileID: 0}

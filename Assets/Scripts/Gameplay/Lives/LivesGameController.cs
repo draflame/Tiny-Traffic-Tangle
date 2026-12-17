@@ -41,6 +41,13 @@ namespace TTT.Gameplay.Lives
             return board.Session == source && !board.InputLocked;
         }
         public void Retry() { actionSaveFailed = false; Refresh(); }
+        public bool TryLeave(out string reason)
+        {
+            CloseCurrent();
+            if (!string.IsNullOrEmpty(pendingClose)) { reason = Message; return false; }
+            closing = true; reason = null; return true;
+        }
+        public void ResumeAfterFailedLeave() { closing = false; Refresh(); }
         private void Refresh()
         {
             if (busy || closing || board == null) return;

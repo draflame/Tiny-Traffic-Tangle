@@ -49,7 +49,7 @@ namespace TTT.Gameplay.Economy
             reason = null;
             if (!isActiveAndEnabled || config == null || EconomyHost.Instance?.Transactions == null || board.Session == null)
                 reason = "Revive is not configured.";
-            else if (board.InputLocked || board.RunState != BoardInteractionState.Lost) reason = "Revive is available when the queue is full.";
+            else if (board.ActionsBlocked || board.RunState != BoardInteractionState.Lost) reason = "Revive is available when the queue is full.";
             else if (config.MaxUsesPerAttempt > 0 && UsesThisAttempt >= config.MaxUsesPerAttempt) reason = "Revive limit reached.";
             else if (Price <= 0 || EconomyHost.Instance.Transactions.Coins < Price) reason = "Not enough Coins.";
             else if (board.Session.History.ReturnOrder.Length < Mathf.Min(config.ReturnCount, board.Queue.Count)) reason = "Return history is incomplete.";

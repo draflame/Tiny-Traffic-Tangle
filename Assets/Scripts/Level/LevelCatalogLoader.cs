@@ -23,7 +23,7 @@ namespace TTT.Level
 
         private void Awake()
         {
-            if (Application.isPlaying && loadOnStart) LoadLevel(startingLevelIndex);
+            if (Application.isPlaying && loadOnStart) LoadLevel(TTT.Navigation.LevelLaunchRequest.Consume(startingLevelIndex));
         }
 
         public bool TryLoadLevel(int index, out string error)
@@ -52,6 +52,7 @@ namespace TTT.Level
             {
                 generator.Generate(level);
                 currentLevelIndex = index;
+                if (Application.isPlaying) TTT.Persistence.LevelProgressStore.Save(index);
                 return true;
             }
             catch (Exception exception)
