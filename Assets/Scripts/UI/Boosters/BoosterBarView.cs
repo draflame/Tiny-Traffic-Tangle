@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using TTT.Gameplay;
 using TTT.Gameplay.Boosters;
+using TTT.Data.Boosters;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -13,6 +14,7 @@ namespace TTT.UI.Boosters
     {
         [SerializeField] private BoosterController controller;
         [SerializeField] private BoosterButtonBinding[] buttons = Array.Empty<BoosterButtonBinding>();
+        [SerializeField] private BoosterButtonView[] buttonViews = Array.Empty<BoosterButtonView>();
         [SerializeField] private TMP_Text status;
         [SerializeField] private CanvasGroup group;
         private BoosterInventory inventory;
@@ -25,9 +27,12 @@ namespace TTT.UI.Boosters
             if (inventory != null) inventory.Changed += Refresh;
             foreach (var binding in buttons)
             {
+                if (binding == null || binding.Button == null) continue;
                 UnityAction action = () => controller.TryUse(binding.Type);
                 listeners.Add(action); binding.Button.onClick.AddListener(action);
             }
+            foreach (var buttonView in buttonViews)
+                if (buttonView != null) buttonView.Clicked += UseBooster;
             Refresh();
         }
         private void Start() => Refresh();
@@ -35,9 +40,15 @@ namespace TTT.UI.Boosters
         {
             if (controller != null) controller.Changed -= Refresh;
             if (inventory != null) inventory.Changed -= Refresh;
-            for (var i = 0; i < listeners.Count; i++) buttons[i].Button.onClick.RemoveListener(listeners[i]);
+            var listenerIndex = 0;
+            foreach (var binding in buttons)
+                if (binding != null && binding.Button != null && listenerIndex < listeners.Count)
+                    binding.Button.onClick.RemoveListener(listeners[listenerIndex++]);
+            foreach (var buttonView in buttonViews)
+                if (buttonView != null) buttonView.Clicked -= UseBooster;
             listeners.Clear(); inventory = null;
         }
+        private void UseBooster(BoosterType type) => controller.TryUse(type);
         private void OnRectTransformDimensionsChange()
         {
             var canvas = GetComponentInParent<Canvas>();
@@ -54,9 +65,13 @@ namespace TTT.UI.Boosters
             if (group != null) { group.alpha = visible ? 1f : 0f; group.blocksRaycasts = visible; group.interactable = visible; }
             foreach (var binding in buttons)
             {
-                binding.Label.text = controller.GetTitle(binding.Type) + "\n" + (controller.Inventory?.GetCount(binding.Type) ?? 0);
+                if (binding == null || binding.Button == null) continue;
+                if (binding.Label != null) binding.Label.text = controller.GetTitle(binding.Type) + "\n" + (controller.Inventory?.GetCount(binding.Type) ?? 0);
                 binding.Button.interactable = visible && controller.CanUse(binding.Type, out _);
             }
+            foreach (var buttonView in buttonViews)
+                if (buttonView != null) buttonView.Render(controller.Inventory?.GetCount(buttonView.Type) ?? 0,
+                    visible && controller.CanUse(buttonView.Type, out _));
             if (status != null) status.text = controller.Message;
         }
     }

@@ -20,3 +20,25 @@
 - Chưa bật thưởng booster tự động theo level. Số lượng cấp đầu nằm trong SO, debug grant chỉ ở Editor.
 
 Tài liệu này ghi nhận phần booster của phiên làm việc này; các lần dùng AI trước đó cần được ghi ở nhật ký tương ứng.
+
+## 2026-12-17 — Bộ UI cartoon
+
+- Công cụ: built-in imagegen, Unity CLI/Pipeline và Sprite Editor Data Provider API.
+- Yêu cầu: bộ nút theo phong cách cartoon bóng, viền đậm từ ảnh tham khảo do người dùng cung cấp.
+- AI tạo atlas RGBA mới với 20 sprite: bốn booster, settings/play/resume, sound/music bật tắt,
+  các nút trống, badge tròn, coin, coin container, close và back.
+- Có hai lượt sửa layout và làm sạch nền bằng imagegen. Không trích hình từ ảnh tham khảo.
+- Import Sprite Multiple, đặt tên 20 subasset và border 9-slice cho nút trống/thanh coin qua Unity Editor API.
+- Kiểm tra: đọc lại đủ 20 Sprite, tên đúng và PNG có alpha trong suốt. Không đổi scene/gameplay.
+- Nguồn, prompt và cách sử dụng lưu tại `ArtSource/UI/README.md`.
+
+## 2026-12-17 — Nối prefab nút booster
+
+- Công cụ: Codex, Unity CLI/Pipeline, uGUI và DOTween có sẵn trong project.
+- Nối `Booster_Button.prefab` và bốn instance do người dùng bố trí vào inventory/logic hiện có qua `BoosterButtonView`.
+- Thêm `UIButtonTween`, `UIPunchTween` và hai config SO riêng, có thể tái sử dụng cho UI khác.
+- Giữ icon, badge, font, layout và scale thiết kế; không thêm logic trừ lượt vào UI.
+- Đã chạy chín nhóm Play Mode, kiểm tra raycast khi Lost, paused tween, disable/re-enable, trừ lượt một lần và quantity.
+- Sửa ca pointer selection giữ scale hover sau khi nhả/thoát chuột, kiểm tra lại toàn bộ đạt.
+- Kiểm tra ảnh dọc và khôi phục kích thước Game view, level, inventory, time scale sau test.
+- Hướng dẫn tại `Docs/UI_FEEDBACK.md`; không tự commit.

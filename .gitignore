@@ -116,3 +116,7 @@ InitTestScene*.unity*
 # Local booster development notes
 /BOOSTER_PLAN.md
 /BOOSTER_CHECKLIST.md
+
+# Local art assets
+/Assets/Art/
+/Assets/Art.meta
