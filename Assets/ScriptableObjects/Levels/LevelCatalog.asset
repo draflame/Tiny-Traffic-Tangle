@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: LevelCatalog
   m_EditorClassIdentifier: Assembly-CSharp::TTT.Data.LevelCatalog
   levels:
-  - {fileID: 11400000, guid: 6474a0dec02063148b7db95332c1b29e, type: 2}
+  - {fileID: 11400000, guid: 5bb881b9fe6bf14409ffdf4c623bc78f, type: 2}
+  - {fileID: 11400000, guid: 67398c86a144f7440934c3cd5b87c358, type: 2}
+  - {fileID: 11400000, guid: 8df96da7d649cdc4da0cdb666cbb6ba6, type: 2}

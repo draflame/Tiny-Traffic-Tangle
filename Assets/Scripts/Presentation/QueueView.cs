@@ -61,6 +61,8 @@ namespace TTT.Presentation
             car.transform.SetParent(carsRoot, true);
         }
 
+        public void UnregisterCar(Vector2Int cell) => cars.Remove(cell);
+
         public IEnumerator Arrange(IReadOnlyList<CarSpawnData> order)
         {
             var moving = new List<CarView>();

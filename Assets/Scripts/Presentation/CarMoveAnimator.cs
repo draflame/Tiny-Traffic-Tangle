@@ -15,11 +15,14 @@ namespace TTT.Presentation
         public bool IsConfigured => config != null;
         public float CurrentSpeed { get; private set; }
 
-        public IEnumerator Move(CarView car, IReadOnlyList<Vector3> points, Quaternion finalRotation)
+        public IEnumerator Move(CarView car, IReadOnlyList<Vector3> points, Quaternion finalRotation,
+            bool playEffects = true, float timeMultiplier = 1f, bool alignBeforeMove = false, bool reverseFacing = false)
         {
             if (config == null) throw new System.InvalidOperationException("Car motion config is missing.");
             car.TryGetComponent<CarExhaustView>(out var exhaust);
             car.TryGetComponent<CarMotionFeedback>(out var feedback);
+            if (!playEffects) { exhaust = null; feedback = null; }
+            timeMultiplier = Mathf.Max(0.1f, timeMultiplier);
             activeExhaust = exhaust;
             activeFeedback = feedback;
             CurrentSpeed = 0f;
@@ -37,9 +40,25 @@ namespace TTT.Presentation
                 for (var i = 1; i < path.Count; i++)
                 {
                     var point = path[i];
+                    if (alignBeforeMove)
+                    {
+                        var heading = Vector3.ProjectOnPlane(point - car.transform.position, up);
+                        if (heading.sqrMagnitude > 0.000001f)
+                        {
+                            var targetRotation = Quaternion.LookRotation(reverseFacing ? heading : -heading, up);
+                            while (Quaternion.Angle(car.transform.rotation, targetRotation) > 0.05f)
+                            {
+                                CurrentSpeed = 0f;
+                                car.transform.rotation = Quaternion.RotateTowards(car.transform.rotation, targetRotation,
+                                    config.TurnSpeed * Time.deltaTime * timeMultiplier);
+                                yield return null;
+                            }
+                            car.transform.rotation = targetRotation;
+                        }
+                    }
                     while (Vector3.Distance(car.transform.position, point) > 0.001f)
                     {
-                        var deltaTime = Time.deltaTime;
+                        var deltaTime = Time.deltaTime * timeMultiplier;
                         var targetSpeed = CarSpeedProfile.TargetSpeed(config, path.TotalLength - travelled,
                             path.DistanceToNextCorner(i, travelled));
                         CurrentSpeed = CarSpeedProfile.Step(CurrentSpeed, targetSpeed, deltaTime, config);
@@ -47,7 +66,7 @@ namespace TTT.Presentation
                         var direction = Vector3.ProjectOnPlane(point - car.transform.position, up);
                         if (direction.sqrMagnitude > 0.000001f)
                         {
-                            var rotation = Quaternion.LookRotation(-direction, up);
+                            var rotation = Quaternion.LookRotation(reverseFacing ? direction : -direction, up);
                             car.transform.rotation = Quaternion.RotateTowards(car.transform.rotation, rotation,
                                 config.TurnSpeed * deltaTime);
                         }
@@ -72,7 +91,7 @@ namespace TTT.Presentation
                 while (Quaternion.Angle(car.transform.rotation, finalRotation) > 0.05f)
                 {
                     car.transform.rotation = Quaternion.RotateTowards(car.transform.rotation, finalRotation,
-                        config.TurnSpeed * Time.deltaTime);
+                        config.TurnSpeed * Time.deltaTime * timeMultiplier);
                     if (feedback != null) feedback.UpdateTurn(0f, 0f, Time.deltaTime, boardFrame, edgeZ);
                     yield return null;
                 }

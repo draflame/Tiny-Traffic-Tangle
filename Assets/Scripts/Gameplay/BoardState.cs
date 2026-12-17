@@ -15,6 +15,7 @@ namespace TTT.Gameplay
         public int Width { get; }
         public int Height { get; }
         public int RemainingCarCount => cars.Count;
+        public IEnumerable<CarSpawnData> Cars => cars.Values;
 
         public BoardState(LevelData level)
         {
@@ -42,6 +43,18 @@ namespace TTT.Gameplay
 
         // Call after a future move has been accepted by both board and queue logic.
         public bool RemoveCar(Vector2Int cell) => cars.Remove(cell);
+
+        public bool TryRestoreCar(CarSpawnData car)
+        {
+            if (car.Color == null || !IsFloor(car.Cell) || IsOccupied(car.Cell)) return false;
+            cars.Add(car.Cell, car); return true;
+        }
+
+        public bool TrySetColor(Vector2Int cell, CarColorDefinition color)
+        {
+            if (color == null || !cars.ContainsKey(cell)) return false;
+            cars[cell] = new CarSpawnData(cell, color); return true;
+        }
 
         private BoardState(BoardState source)
         {

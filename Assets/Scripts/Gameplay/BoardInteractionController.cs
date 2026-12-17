@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections;
 using TTT.Level;
+using TTT.Gameplay.Boosters;
 using TTT.Presentation;
 using UnityEngine;
 
@@ -15,12 +16,17 @@ namespace TTT.Gameplay
         private readonly BoardPathfinder pathfinder = new BoardPathfinder();
         private readonly CarRouteBuilder routeBuilder = new CarRouteBuilder();
         private IReadOnlyList<Vector2Int> selectedPath = Array.Empty<Vector2Int>();
-        private CarView[] boardCars = Array.Empty<CarView>();
+        private readonly Dictionary<Vector2Int, CarView> carViews = new Dictionary<Vector2Int, CarView>();
 
-        public BoardState State { get; private set; }
-        public QueueState Queue { get; private set; }
-        public BoardInteractionState RunState { get; private set; }
+        public GameSession Session { get; private set; }
+        public BoardState State => Session?.Board;
+        public QueueState Queue => Session?.Queue;
+        public BoardInteractionState RunState => Session?.Phase ?? BoardInteractionState.Ready;
+        public BoardGenerator Generator => generator;
+        public QueueView QueueView => queueView;
         public event Action<BoardInteractionState> RunStateChanged;
+        public event Action StateChanged;
+        public event Action SessionReset;
         public CarView SelectedCar { get; private set; }
         public CarSelectionStatus SelectionStatus { get; private set; }
         public IReadOnlyList<Vector2Int> SelectedPath => selectedPath;
@@ -44,27 +50,29 @@ namespace TTT.Gameplay
         private void ResetBoard()
         {
             ClearBoard();
-            State = new BoardState(GetComponent<LevelSetup>().Level);
-            Queue = new QueueState(GameRules.QueueCapacity);
+            Session = new GameSession(GetComponent<LevelSetup>().Level);
             if (queueView != null)
             {
                 if (TryGetComponent<BoardLayoutController>(out var layout) && layout.IsConfigured) layout.ApplyLayout();
                 queueView.Build(Queue.Capacity);
             }
-            boardCars = generator.GeneratedRoot.GetComponentsInChildren<CarView>();
+            foreach (var car in generator.GeneratedRoot.GetComponentsInChildren<CarView>()) carViews[car.Cell] = car;
             RefreshCarAvailability();
+            StateChanged?.Invoke();
         }
 
         private void ClearBoard()
         {
             StopAllCoroutines();
+            SessionReset?.Invoke();
             GetComponent<CarMoveAnimator>().ClearEffects();
             ClearSelection();
             if (queueView != null) queueView.Clear();
-            State = null;
-            Queue = null;
-            boardCars = Array.Empty<CarView>();
-            SetRunState(BoardInteractionState.Ready);
+            var previous = RunState;
+            Session = null;
+            carViews.Clear();
+            if (previous != BoardInteractionState.Ready) RunStateChanged?.Invoke(BoardInteractionState.Ready);
+            StateChanged?.Invoke();
         }
 
         public void ClearSelection()
@@ -97,10 +105,8 @@ namespace TTT.Gameplay
                 selectedPath = path.AsReadOnly();
                 if (queueView != null)
                 {
-                    var spawn = new TTT.Data.CarSpawnData(car.Cell, car.ColorDefinition);
-                    if (Queue.TryInsert(spawn, out var result))
+                    if (Session.TryMove(car.Cell, path, out var result))
                     {
-                        State.RemoveCar(car.Cell);
                         car.SetPathAvailable(true);
                         SetRunState(BoardInteractionState.Resolving);
                         StartCoroutine(ResolveMove(car, path, result));
@@ -122,29 +128,70 @@ namespace TTT.Gameplay
             queueView.RegisterCar(car);
             yield return GetComponent<CarMoveAnimator>().Move(car, points, queueView.transform.rotation);
             yield return queueView.RemoveMatched(result.MatchedCars);
+            foreach (var matched in result.MatchedCars) carViews.Remove(matched.Cell);
             yield return queueView.Arrange(result.RemainingCars);
             ClearSelection();
             RefreshCarAvailability();
-            SetRunState(State.RemainingCarCount == 0 && Queue.Count == 0
-                ? BoardInteractionState.Won
-                : Queue.IsFull ? BoardInteractionState.Lost : BoardInteractionState.Ready);
+            SetRunState(Session.Evaluate());
         }
 
         private void SetRunState(BoardInteractionState state)
         {
-            if (RunState == state) return;
-            RunState = state;
-            RunStateChanged?.Invoke(state);
+            var previous = RunState;
+            Session?.SetPhase(state);
+            if (previous != RunState) RunStateChanged?.Invoke(RunState);
+            StateChanged?.Invoke();
         }
 
         private void RefreshCarAvailability()
         {
-            foreach (var car in boardCars)
+            if (State == null) return;
+            foreach (var car in carViews.Values)
             {
                 if (car == null || !State.IsOccupied(car.Cell)
                     || !car.transform.IsChildOf(generator.GeneratedRoot)) continue;
                 car.SetPathAvailable(pathfinder.TryFindPath(State, car.Cell, out _));
             }
+        }
+
+        public CarView GetCarView(Vector2Int cell) => carViews.TryGetValue(cell, out var car) ? car : null;
+
+        public bool TryBeginBooster(GameSession source, int revision)
+        {
+            if (Session != source || source.Revision != revision
+                || (RunState != BoardInteractionState.Ready && RunState != BoardInteractionState.Lost)) return false;
+            ClearSelection(); SetRunState(BoardInteractionState.Resolving); return true;
+        }
+
+        public void CompleteBooster(GameSession source)
+        {
+            if (Session != source) return;
+            RefreshCarAvailability(); SetRunState(Session.Evaluate());
+        }
+
+        public void DeleteCarView(Vector2Int cell)
+        {
+            queueView.UnregisterCar(cell);
+            if (!carViews.TryGetValue(cell, out var car)) return;
+            carViews.Remove(cell);
+            if (car != null) { car.gameObject.SetActive(false); Destroy(car.gameObject); }
+        }
+
+        public void RebuildViewsFromSession()
+        {
+            generator.RebuildCarViews(State.Cars);
+            queueView.Build(Queue.Capacity); carViews.Clear();
+            foreach (var car in generator.GeneratedRoot.GetComponentsInChildren<CarView>()) carViews[car.Cell] = car;
+            var setup = GetComponent<LevelSetup>();
+            for (var i = 0; i < Queue.Cars.Count; i++)
+            {
+                var spawn = Queue.Cars[i];
+                var instance = Instantiate(setup.VisualConfig.CarPrefab);
+                var car = instance.GetComponent<CarView>(); car.Initialize(spawn); car.SetPathAvailable(true);
+                instance.transform.SetPositionAndRotation(queueView.GetSlotPosition(i), queueView.transform.rotation);
+                queueView.RegisterCar(car); carViews[car.Cell] = car;
+            }
+            RefreshCarAvailability();
         }
 
         [ContextMenu("Restart Board")]

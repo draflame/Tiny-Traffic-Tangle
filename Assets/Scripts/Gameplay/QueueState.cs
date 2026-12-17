@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TTT.Data;
+using UnityEngine;
 
 namespace TTT.Gameplay
 {
@@ -24,6 +25,19 @@ namespace TTT.Gameplay
             var copy = new QueueState(Capacity);
             copy.cars.AddRange(cars);
             return copy;
+        }
+
+        public bool TryGetCar(Vector2Int cell, out CarSpawnData car)
+        {
+            var index = cars.FindIndex(c => c.Cell == cell);
+            car = index >= 0 ? cars[index] : default; return index >= 0;
+        }
+
+        public bool RemoveCar(Vector2Int cell)
+        {
+            var index = cars.FindIndex(c => c.Cell == cell);
+            if (index < 0) return false;
+            cars.RemoveAt(index); return true;
         }
 
         public bool TryInsert(CarSpawnData car, out QueueInsertResult result)

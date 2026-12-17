@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 225c5dcc388e4fdb85be43c06bc47970, type: 3}
+  m_Name: Level_1
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Data.LevelData
+  levelId: level_1
+  width: 7
+  height: 7
+  cells: 00000000000000000100000001000000010000000000000000000000000000000000000001000000010000000100000000000000000000000000000000000000010000000100000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  cars:
+  - cell: {x: 2, y: 0}
+    color: {fileID: 11400000, guid: e9eec4e1a717c3045a71eba2513f2f92, type: 2}
+  - cell: {x: 3, y: 0}
+    color: {fileID: 11400000, guid: e9eec4e1a717c3045a71eba2513f2f92, type: 2}
+  - cell: {x: 4, y: 0}
+    color: {fileID: 11400000, guid: e9eec4e1a717c3045a71eba2513f2f92, type: 2}
+  - cell: {x: 2, y: 1}
+    color: {fileID: 11400000, guid: 88ea3aa6690067440b562e9c257ec85c, type: 2}
+  - cell: {x: 3, y: 1}
+    color: {fileID: 11400000, guid: 88ea3aa6690067440b562e9c257ec85c, type: 2}
+  - cell: {x: 4, y: 1}
+    color: {fileID: 11400000, guid: 88ea3aa6690067440b562e9c257ec85c, type: 2}
+  - cell: {x: 2, y: 2}
+    color: {fileID: 11400000, guid: e9eec4e1a717c3045a71eba2513f2f92, type: 2}
+  - cell: {x: 3, y: 2}
+    color: {fileID: 11400000, guid: e9eec4e1a717c3045a71eba2513f2f92, type: 2}
+  - cell: {x: 4, y: 2}
+    color: {fileID: 11400000, guid: e9eec4e1a717c3045a71eba2513f2f92, type: 2}
+  exitCells:
+  - {x: 2, y: 0}
+  - {x: 3, y: 0}
+  - {x: 4, y: 0}

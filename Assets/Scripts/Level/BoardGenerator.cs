@@ -150,7 +150,22 @@ namespace TTT.Level
 
         private static void BuildCars(LevelData level, BoardVisualConfig config, Transform parent)
         {
-            foreach (var spawn in level.Cars)
+            BuildCarViews(level.Cars, level, config, parent);
+        }
+
+        public void RebuildCarViews(IEnumerable<CarSpawnData> cars)
+        {
+            var parent = generatedRoot.Find("Cars");
+            var children = new List<Transform>();
+            foreach (Transform child in parent) children.Add(child);
+            foreach (var child in children) Release(child.gameObject);
+            var setup = GetComponent<LevelSetup>();
+            BuildCarViews(cars, setup.Level, setup.VisualConfig, parent);
+        }
+
+        private static void BuildCarViews(IEnumerable<CarSpawnData> cars, LevelData level, BoardVisualConfig config, Transform parent)
+        {
+            foreach (var spawn in cars)
             {
                 var car = Instantiate(config.CarPrefab, parent, false);
                 car.name = $"Car_{spawn.Color.name}_{spawn.Cell.x}_{spawn.Cell.y}";

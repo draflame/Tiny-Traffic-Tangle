@@ -16,6 +16,8 @@ namespace TTT.Level
 
         public int CurrentLevelIndex => currentLevelIndex;
         public LevelData CurrentLevel => GetComponent<LevelSetup>().Level;
+        public bool IsLastLevel => currentLevelIndex >= 0 && catalog != null
+            && currentLevelIndex == catalog.Count - 1;
         public bool HasNextLevel => currentLevelIndex >= 0 && catalog != null
             && catalog.TryGetLevel(currentLevelIndex + 1, out _);
 
