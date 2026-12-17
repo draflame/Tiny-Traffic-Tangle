@@ -29491,6 +29491,14 @@ PrefabInstance:
       propertyPath: target
       value: 
       objectReference: {fileID: 1305870093}
+    - target: {fileID: 6943917641910187062, guid: deab4947aee75d5448331ce37c6d6a22, type: 3}
+      propertyPath: board
+      value: 
+      objectReference: {fileID: 5738572613123769588}
+    - target: {fileID: 6943917641910187062, guid: deab4947aee75d5448331ce37c6d6a22, type: 3}
+      propertyPath: rewards
+      value: 
+      objectReference: {fileID: 5738572613123769590}
     - target: {fileID: 7391523069360946840, guid: deab4947aee75d5448331ce37c6d6a22, type: 3}
       propertyPath: m_Name
       value: EconomyHUD

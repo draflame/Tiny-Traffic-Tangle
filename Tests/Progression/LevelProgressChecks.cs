@@ -39,16 +39,16 @@ public static class LevelProgressChecks
             Check(progress.TryGetPlayLevel(catalog, out var index, out var all, out _) && index == 0 && !all, "Fresh Play not level one.");
             var events = 0; progress.Changed += () => events++;
             var before = repo.Saves;
-            Check(reward.TryClaim(a, out var coins, out _) && coins == rewardConfig.GetCoins(a.Difficulty)
+            Check(reward.TryClaim(a, "first-run", out var coins, out _) && coins == rewardConfig.GetCoins(a.Difficulty)
                 && progress.IsCompleted("a") && transactions.HasReward("a") && repo.Saves == before + 1 && events == 1,
                 "Win reward and completion were not one persisted transaction.");
             Check(progress.TryGetPlayLevel(catalog, out index, out all, out _) && index == 1 && !all, "Play did not advance.");
             before = repo.Saves;
-            Check(reward.TryClaim(a, out coins, out _) && coins == 0 && repo.Saves == before, "Replay granted/saved twice.");
+            Check(reward.TryClaim(a, "first-run", out coins, out _) && coins == 0 && repo.Saves == before, "Same run granted/saved twice.");
             var snapshot = progress.CompletedIds; snapshot[0] = "mutated";
             Check(progress.IsCompleted("a"), "Snapshot leaked mutable progress state.");
             repo.Fail = true; before = events; var balance = transactions.Coins;
-            Check(!reward.TryClaim(b, out _, out _) && !progress.IsCompleted("b") && !transactions.HasReward("b")
+            Check(!reward.TryClaim(b, "failed-run", out _, out _) && !progress.IsCompleted("b") && !transactions.HasReward("b")
                 && transactions.Coins == balance && events == before, "Failed save changed completion or Coins.");
             repo.Fail = false;
             SetCatalog(catalog, b, a, c);
@@ -70,8 +70,9 @@ public static class LevelProgressChecks
             Check(progress.TryReset(out _) && progress.CompletedIds.Length == 0 && transactions.HasReward("a") && transactions.Coins == balance,
                 "Reset changed reward claims/Coins.");
             before = repo.Saves;
-            Check(reward.TryClaim(a, out coins, out _) && coins == 0 && progress.IsCompleted("a") && repo.Saves == before + 1,
-                "Win after reset failed to complete without duplicate reward.");
+            Check(reward.TryClaim(a, "replay-run", out coins, out _) && coins == rewardConfig.GetCoins(a.Difficulty) && progress.IsCompleted("a") && repo.Saves == before + 1,
+                "New winning run after reset did not grant reward and completion.");
+            balance += coins;
             repo.Fail = true;
             Check(!progress.TryReset(out _) && progress.IsCompleted("a"), "Failed reset mutated progress."); repo.Fail = false;
             Check(progress.TrySetCompleted("a", false, out _) && !progress.IsCompleted("a") && transactions.HasReward("a"), "Mark incomplete changed rewards.");

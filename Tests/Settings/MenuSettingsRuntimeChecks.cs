@@ -139,6 +139,7 @@ public static class MenuSettingsRuntimeChecks
    if(!economy.TryCommit(economy.Revision,next=>{
     next.coins=original.coins;next.boosters=original.boosters;next.rewardedLevelIds=original.rewardedLevelIds;
     next.completedLevelIds=original.completedLevelIds;next.levelProgressInitialized=original.levelProgressInitialized;
+    next.rewardedRunIds=original.rewardedRunIds;
     next.purchaseReceipts=original.purchaseReceipts;next.lives=original.lives.Clone();return true;
    },out var restoreError))throw new Exception("Test save restore failed: "+restoreError);
    originalRepo.Save(economy.Snapshot());

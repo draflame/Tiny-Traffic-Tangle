@@ -25,9 +25,9 @@ namespace TTT.Editor.Economy
             root.Add(new Button(Reload) { text = "Reload" });
             root.Add(new Button(BoosterInventoryDebugWindow.Open) { text = "Edit Booster Inventory" });
             claimed = new Label(); claimed.style.marginTop = 12; root.Add(claimed);
-            root.Add(new Button(ClearRewards) { text = "Clear first-clear reward claims (debug only)" });
+            root.Add(new Button(ClearRewards) { text = "Clear rewarded level history (debug only)" });
             root.Add(new Button(() => EditorUtility.RevealInFinder(JsonPlayerSaveRepository.DefaultPath)) { text = "Show Save File" });
-            message = new HelpBox("Changes are saved immediately. Clearing claims allows rewards on the next win; it does not change the current board.", HelpBoxMessageType.Info); root.Add(message);
+            message = new HelpBox("Changes are saved immediately. Every new winning run grants Coins. Clearing level history preserves completion and run receipts; it does not change the current board.", HelpBoxMessageType.Info); root.Add(message);
             if (EconomyEditorAccess.HasSave || EconomyHost.Instance != null) Reload();
             else current.text = "No player save yet. Save Coins or start the game to initialize it.";
         }
@@ -54,7 +54,7 @@ namespace TTT.Editor.Economy
                 var economy = EconomyEditorAccess.Open();
                 if (!economy.TryCommit(economy.Revision, next => { next.rewardedLevelIds = Array.Empty<string>(); return true; }, out var reason))
                     throw new InvalidOperationException(reason);
-                Reload(); message.text = "Reward claims cleared. Replay a level to test its first-clear reward.";
+                Reload(); message.text = "Rewarded level history cleared. New wins always reward Coins; existing run receipts are preserved.";
             }
             catch (Exception error) { message.text = error.Message; }
         }

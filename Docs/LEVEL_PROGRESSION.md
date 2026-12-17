@@ -4,7 +4,7 @@ Completion uses stable `LevelData.LevelId` values, not the highest catalog index
 
 `PlayerSaveData.completedLevelIds` lives in `Application.persistentDataPath/player-save-v1.json`, alongside economy data and its existing atomic-save/backup mechanism. `LevelProgressService` resolves progress; `EconomyHost.Progress` exposes it to runtime UI. This is an additive extension of the current save format. On the first load of an older save, rewarded IDs are copied into completion IDs, deduplicated, and `levelProgressInitialized` records the migration. Coins, boosters and Lives are preserved. The obsolete PlayerPrefs key `TTT.Progress.LastLevel` is ignored: opening a level was never proof of completion.
 
-A win writes completion and the first-clear Coin reward in one transaction through `LevelRewardService`. Failed saves advance neither. Existing reward-settlement guards still block Next/Home until a successful save. Completion and reward claims are deliberately separate: resetting completion does not enable farming Coins from previously rewarded levels.
+A win writes completion, Coins and a win-run receipt in one transaction through `LevelRewardService`. Failed saves advance neither. Every new winning run grants Coins, including replaying a completed level; repeated claims for the same run are deduplicated by `GameSession.RewardRunId`. Existing reward-settlement guards still block Next/Home until a successful save. Resetting completion alone grants no money and preserves win-run receipts.
 
 ## Scene flow
 
@@ -21,7 +21,7 @@ Open **TTT > Levels > Progress Debug**:
 1. Select the catalog and a level; see completion flags and the current Play target.
 2. Mark the selected level complete/incomplete, or reset all completion progress. Edits persist immediately through the same save transaction in Edit Mode and Play Mode.
 3. In Play Mode, **Play selected level** opens the selected entry through the active SceneFlowController. Select the same catalog the scene uses. It does not auto-complete earlier levels. Switching away from a played unfinished attempt uses the normal Lives rule.
-4. Reset keeps Coins, Lives, boosters and first-clear reward claims; it does not reload the active board. Economy Debug remains the separate tool for intentionally clearing reward claims.
+4. Reset keeps Coins, Lives, boosters and reward history/receipts; it does not reload the active board. Economy Debug remains the separate tool for changing Coins or historical rewarded LevelIds.
 
 The tool blocks edits while cars move, scenes load, or the win save is unsettled. Opening the window without a save does not create one. Existing older saves migrate on access. No cloud sync or mid-level board snapshot is included.
 

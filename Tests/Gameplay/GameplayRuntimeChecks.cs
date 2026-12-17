@@ -66,6 +66,7 @@ public static class GameplayRuntimeChecks
    if(!economy.TryCommit(economy.Revision,next=>{
     next.coins=original.coins;next.boosters=original.boosters;next.rewardedLevelIds=original.rewardedLevelIds;next.purchaseReceipts=original.purchaseReceipts;
     next.completedLevelIds=original.completedLevelIds;next.levelProgressInitialized=original.levelProgressInitialized;
+    next.rewardedRunIds=original.rewardedRunIds;
     next.lives=original.lives.Clone();next.lives.activeAttemptId="";next.lives.activeAttemptStarted=false;next.lives.activeLastSeenUtc=0;return true;
    },out var error))throw new Exception("Restore failed "+error);
    new JsonPlayerSaveRepository().Save(economy.Snapshot());UnityEngine.Object.Destroy(fixture);

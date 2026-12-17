@@ -82,7 +82,7 @@ namespace TTT.UI.Economy
             if (reviveHintText != null) reviveHintText.text = reviveHint;
             else reviveText.text += "\n" + reviveHint;
             rewardText.text = rewards.RewardSettled
-                ? rewards.RewardAmount > 0 ? "+" + rewards.RewardAmount + " Coins!" : "First-clear reward already received."
+                ? rewards.RewardAmount > 0 ? "+" + rewards.RewardAmount + " Coins!" : "Reward saved."
                 : "Could not save the reward. Please retry.";
             if (resultView != null) resultView.SetProgressionAllowed(phase != BoardInteractionState.Won || rewards.RewardSettled);
             else

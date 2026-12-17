@@ -66,13 +66,13 @@ public static class EconomyChecks
             Require(!economy.TryCommit(economy.Revision,next=>{next.coins=1;return true;},out _,()=>false)&&economy.Coins==100,"Canceled session charged Coins.");checks++;
             wallet.SetBalance(0);var reward=new LevelRewardService(economy,rewardConfig);
             foreach(var tier in new[]{LevelDifficulty.Normal,LevelDifficulty.Hard,LevelDifficulty.SuperHard})
-            {Level("tier-"+tier,tier);Require(reward.TryClaim(level,out var amount,out _)&&amount==rewardConfig.GetCoins(tier),"Wrong difficulty reward.");}
+            {Level("tier-"+tier,tier);Require(reward.TryClaim(level,"run-"+tier,out var amount,out _)&&amount==rewardConfig.GetCoins(tier),"Wrong difficulty reward.");}
             Require(economy.Coins==450,"Difficulty rewards did not total correctly.");checks++;
-            before=repo.Saves;Require(reward.TryClaim(level,out var replay,out _)&&replay==0&&economy.Coins==450&&repo.Saves==before,"Replay regranted a reward.");checks++;
-            Level("tier-SuperHard",LevelDifficulty.Normal);Require(reward.TryClaim(level,out replay,out _)&&replay==0,"Reward identity depended on difficulty/index rather than LevelId.");checks++;
+            before=repo.Saves;Require(reward.TryClaim(level,"run-SuperHard",out var replay,out _)&&replay==0&&economy.Coins==450&&repo.Saves==before,"Same run regranted a reward.");checks++;
+            Level("tier-SuperHard",LevelDifficulty.Normal);Require(reward.TryClaim(level,"run-SuperHard",out replay,out _)&&replay==0,"Reward run receipt did not deduplicate a retry.");checks++;
             Level("new-save-failure",LevelDifficulty.Hard);repo.Fail=true;
-            Require(!reward.TryClaim(level,out _,out _)&&!economy.HasReward(level.LevelId)&&economy.Coins==450,"Failed reward save marked level as claimed.");repo.Fail=false;checks++;
-            wallet.SetBalance(int.MaxValue);Require(!reward.TryClaim(level,out _,out _)&&!economy.HasReward(level.LevelId),"Reward overflow was accepted.");checks++;
+            Require(!reward.TryClaim(level,"failed-run",out _,out _)&&!economy.HasReward(level.LevelId)&&economy.Coins==450,"Failed reward save marked level as claimed.");repo.Fail=false;checks++;
+            wallet.SetBalance(int.MaxValue);Require(!reward.TryClaim(level,"overflow-run",out _,out _)&&!economy.HasReward(level.LevelId),"Reward overflow was accepted.");checks++;
             var json=new JsonPlayerSaveRepository(path);Require(json.Load()==null&&!File.Exists(path),"Reading a missing save wrote data.");
             var snapshot=economy.Snapshot();snapshot.coins=77;json.Save(snapshot);snapshot.coins=66;json.Save(snapshot);
             Require(json.Load().coins==66&&File.Exists(path+".bak"),"JSON save/backup failed.");checks++;
@@ -81,7 +81,7 @@ public static class EconomyChecks
             try{json.Load();}catch(NotSupportedException){rejected=true;}Require(rejected,"Future save silently downgraded.");checks++;
             File.WriteAllText(path,"{}");File.WriteAllText(path+".bak","{}");rejected=false;
             try{json.Load();}catch(InvalidDataException){rejected=true;}Require(rejected&&File.ReadAllText(path)=="{}","Corrupt saves were silently reset/overwritten.");checks++;
-            return new{passed=true,checks,migrationOnce=true,atomicPurchase=true,receiptDedup=true,rewardsByDifficulty=true,firstClearOnly=true,backupRecovery=true};
+            return new{passed=true,checks,migrationOnce=true,atomicPurchase=true,receiptDedup=true,rewardsByDifficulty=true,winReceiptDedup=true,backupRecovery=true};
         }
         finally
         {

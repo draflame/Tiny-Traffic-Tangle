@@ -158,3 +158,14 @@ Tài liệu này ghi nhận phần booster của phiên làm việc này; các l
 - Thêm cửa sổ UI Toolkit TTT/Levels/Progress Debug: chọn catalog/màn, đánh dấu hoàn thành/chưa hoàn thành, reset và mở màn trong Play Mode. Reset giữ Coins, Lives, booster và reward claims. Tách class/file, bổ sung Docs/LEVEL_PROGRESSION.md.
 - Kiểm tra: 28 progression + 20 Economy + 23 Lives + 16 runtime scene checks đạt; xem capture cửa sổ editor. Compile thành công, không lỗi runtime mới. Đã sửa lỗi thiếu namespace trong lần compile đầu.
 - Runtime test dùng fixture tạm; đóng debug window, dừng Play Mode rồi khôi phục JSON và .bak đúng hash trước test; không lưu/ghi đè scene đang sửa. Cập nhật restore trong các runtime test cũ để giữ cả completion flags. Chưa commit.
+
+## 2026-12-18 — Thưởng mỗi lượt thắng và hiệu ứng Coins bay
+
+- Yêu cầu: sửa thắng không cộng tiền, thêm Coins bay từ panel thắng lên HUD.
+- Tìm thấy luật first-clear cũ chặn thưởng khi replay. Đổi LevelRewardService sang thưởng mỗi lượt thắng theo difficulty, thêm GameSession.RewardRunId và rewardedRunIds trong JSON để retry/callback lặp không trả tiền hai lần. Giữ completion và lịch sử LevelId cũ, tương thích save thiếu field mới.
+- Thêm LevelRewardPresentation, CoinFlightView và CoinFlightConfig SO riêng; Coins bung nhẹ rồi bay cong bằng DOTween unscaled, không chặn click. CoinsView giữ phần tiền chưa trình diễn, tăng số/nảy theo coin tới nơi và đối chiếu số dư thật khi xong.
+- Save thành công trước khi chạy hiệu ứng; lỗi save không cộng/không bay. Reset/Replay/Next/disable hủy tween và dọn coin, đồng bộ HUD về ví đã lưu. Listener trình diễn lỗi không được chặn lưu tiền.
+- Nối sẵn EconomyHUD prefab và Gameplay scene, thêm origin coin trong panel và canvas hiệu ứng riêng; giữ Menu scene đang sửa. Config tại Assets/ScriptableObjects/UI/CoinFlightConfig.asset. Cập nhật tài liệu economy/progression/debug theo luật thưởng mới.
+- Xác minh: Economy 20, Progression 28, WinReward 12 kiểm tra logic đạt; test thật màn đã nhận thưởng vẫn +100, HUD giữ 1000 trong khi ví đã lưu 1100 rồi tăng tới đúng số dư. Đã xem ảnh coin đang bay và khi hoàn tất.
+- Runtime test thêm replay lần hai nhận tiền, hủy hiệu ứng khi replay, lỗi save không chạy hiệu ứng, retry đúng một lần và timeScale 0 vẫn hoàn tất. Lỗi fixture thiếu xe/exit trong test thuần đã sửa bằng level hợp lệ; không có lỗi runtime mới.
+- Đã dừng Play và khôi phục JSON cùng .bak khớp SHA256 trước test. Source dựng UI/test ở AgentScripts và Tests; ảnh local trong Temp. Chưa commit.

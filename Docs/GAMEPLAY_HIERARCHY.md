@@ -27,7 +27,7 @@ GameplaySystems
 - Current level preview, car/floor/wall visuals and safe exit/queue spacing: Managers/BoardSystem.
 - Drive motion, return, shuffle and magnet animation: Managers/AnimationManager.
 - Booster rules/catalog: Managers/BoosterManager.
-- Revive and first-clear reward configs: Managers/SessionManager.
+- Revive and win reward configs: Managers/SessionManager.
 - Background materials/fill: Managers/EnvironmentManager.
 - Queue slots, matching animation and consume config: Views/BoardRoot/Queue.
 - Home/navigation and scene music selection: Managers/SceneManager.

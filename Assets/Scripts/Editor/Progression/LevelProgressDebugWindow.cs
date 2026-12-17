@@ -59,7 +59,7 @@ namespace TTT.Editor.Progression
             levels = new Label { name = "level-statuses" }; levels.style.whiteSpace = WhiteSpace.Normal; scroll.Add(levels); root.Add(scroll);
             root.Add(new Button(Refresh) { text = "Refresh" });
             root.Add(new Button(() => EditorUtility.RevealInFinder(JsonPlayerSaveRepository.DefaultPath)) { text = "Show save file" });
-            message = new HelpBox("Debugging does not grant Coins or clear first-clear reward claims.", HelpBoxMessageType.Info); root.Add(message);
+            message = new HelpBox("Debugging does not grant Coins or clear win reward receipts.", HelpBoxMessageType.Info); root.Add(message);
             RebuildChoices(); Refresh();
         }
 

@@ -1,6 +1,6 @@
 # Economy V1
 
-The gameplay scene has a Coins HUD, a booster shop, first-clear rewards and a paid Revive.
+The gameplay scene has a Coins HUD, a booster shop, rewards for every winning run and a paid Revive.
 Lives are described in [LIVES.md](LIVES.md); quests, Ads and IAP are deferred.
 Each production class, enum and struct lives in its own script.
 
@@ -20,8 +20,9 @@ Assets are in `Assets/ScriptableObjects/Economy/`:
 | ReviveConfig | Return 3 queued cars; 150 Coins initially, +100 per use; 0 max uses means unlimited |
 
 These prices are starting playtest values. Editing a starting grant does not overwrite an existing save.
-Level rewards use `LevelData.Difficulty` and a stable, unique `LevelId`. Replay and changing a rewarded level's
-difficulty do not grant a second first-clear reward. Keep published LevelIds stable and distinct.
+Level rewards use `LevelData.Difficulty`: every new winning run grants Coins, including replaying completed levels.
+`GameSession.RewardRunId` is unique per new game and retained by booster-state clones. Persisted `rewardedRunIds`
+prevent repeated/retried claims for the same run paying twice. Keep published LevelIds stable and distinct for progression.
 Level Painter rejects duplicate LevelIds before saving, including Save As copies: choose a new ID for a new level.
 The two pre-existing duplicate IDs on Level_2/Level_3 were corrected to `level_2`/`level_3` before first-clear claims existed.
 
@@ -48,7 +49,7 @@ state, and resetting during animation cancels its old callbacks.
 ## Persistence and migration
 
 `Application.persistentDataPath/player-save-v1.json` stores schema version, revision, Coins, booster counts,
-rewarded LevelIds and purchase receipts in one snapshot. The version 2 schema also includes Lives and
+completed LevelIds, historical rewarded LevelIds, win-run reward receipts and purchase receipts in one snapshot. The version 2 schema also includes Lives and
 attempt/recovery timestamps; the filename is retained for compatibility. Writes use a temporary file and
 replace the main file, retaining `.bak`. A corrupt/missing main save can recover from a valid backup. Unsupported newer versions and
 two corrupt files are reported without granting a fresh starting pack or overwriting the bad files.
@@ -63,8 +64,8 @@ Editor and device saves are separate. Do not put the save or personal data in As
 
 ## Debug
 
-- **TTT > Economy > Debug**: set Coins, reload, show the file, open booster inventory, or clear first-clear claims
-  so the next win can test rewards again.
+- **TTT > Economy > Debug**: set Coins, reload, show the file, open booster inventory, or clear historical rewarded LevelIds.
+  Clearing that history preserves completion and win-run receipts. Every new win already grants a reward.
 - **TTT > Boosters > Inventory Debug**: save each booster or all edited amounts. Both windows update live UI
   in Play Mode and shared JSON in Edit Mode. Untouched counts are preserved.
 - Existing **Grant 5 of each** / **Reset to configured defaults** menus still work in Play Mode, now against JSON.

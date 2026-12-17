@@ -28,6 +28,9 @@ namespace TTT.Persistence
                 || data.completedLevelIds.Any(string.IsNullOrWhiteSpace)
                 || data.completedLevelIds.Distinct(StringComparer.Ordinal).Count() != data.completedLevelIds.Length))
                 throw new InvalidDataException("Invalid level completion data.");
+            if (data.rewardedRunIds != null && (data.rewardedRunIds.Any(string.IsNullOrWhiteSpace)
+                || data.rewardedRunIds.Distinct(StringComparer.Ordinal).Count() != data.rewardedRunIds.Length))
+                throw new InvalidDataException("Invalid win reward receipts.");
         }
     }
 }

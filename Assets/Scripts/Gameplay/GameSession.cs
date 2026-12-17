@@ -7,6 +7,7 @@ namespace TTT.Gameplay
 {
     public sealed class GameSession
     {
+        public string RewardRunId { get; private set; } = System.Guid.NewGuid().ToString("N");
         public BoardState Board { get; private set; }
         public QueueState Queue { get; private set; }
         public MoveHistory History { get; private set; }
@@ -14,7 +15,7 @@ namespace TTT.Gameplay
         public int Revision { get; private set; }
         public GameSession(LevelData level) { Board = new BoardState(level); Queue = new QueueState(GameRules.QueueCapacity); History = new MoveHistory(); }
         private GameSession() { }
-        public GameSession Clone() => new GameSession { Board = Board.Clone(), Queue = Queue.Clone(), History = History.Clone(), Phase = Phase, Revision = Revision };
+        public GameSession Clone() => new GameSession { RewardRunId = RewardRunId, Board = Board.Clone(), Queue = Queue.Clone(), History = History.Clone(), Phase = Phase, Revision = Revision };
         public void SetPhase(BoardInteractionState phase) => Phase = phase;
         public bool TryMove(Vector2Int cell, IReadOnlyList<Vector2Int> path, out QueueInsertResult result)
         {
