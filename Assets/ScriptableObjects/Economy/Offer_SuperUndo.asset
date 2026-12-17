@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3ae97a3a98c20d45b3bb51300d95d3d, type: 3}
+  m_Name: Offer_SuperUndo
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Data.Economy.ShopOfferDefinition
+  offerId: booster-superundo
+  displayName: Super Undo +1
+  price: 150
+  items:
+  - type: 1
+    amount: 1

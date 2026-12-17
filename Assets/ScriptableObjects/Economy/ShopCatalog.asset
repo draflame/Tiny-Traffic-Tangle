@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 335e4e001eb2bba44b9728ed4fb7bb78, type: 3}
+  m_Name: ShopCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Data.Economy.ShopCatalog
+  offers:
+  - {fileID: 11400000, guid: 47c66136df49b7740baa449eb03d2818, type: 2}
+  - {fileID: 11400000, guid: aef980a43e6cf034d87bb87479a0dae3, type: 2}
+  - {fileID: 11400000, guid: 7961491ba621fc34cb9dd901ce178eb2, type: 2}
+  - {fileID: 11400000, guid: 524d84de838356b46860b61163c0ce85, type: 2}

@@ -43,6 +43,7 @@ namespace TTT.Editor.LevelPainting
                 throw new ArgumentException("Choose a .asset path inside Assets.", nameof(path));
             var errors = Validate(draft);
             if (errors.Count > 0) throw new InvalidOperationException("Level cannot be saved.\n" + string.Join("\n", errors));
+            LevelIdentityValidator.ValidateForSave(draft.LevelId, path);
             if (proof == null || !proof.IsSolvable || proof.DraftSnapshot != EditorJsonUtility.ToJson(draft))
                 proof = CheckSolvability(draft);
             if (!proof.IsSolvable) throw new InvalidOperationException("Level cannot be saved.\n" + proof.Message);

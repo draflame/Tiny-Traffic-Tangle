@@ -14,3 +14,12 @@ They cover Undo order and repeated Undo, stale plans, history after matches, Sup
 Magnet with a full queue and blocked cars, queue/board combinations, Shuffle color conservation and
 solvability with a nonempty queue, search limits, PlayerPrefs persistence, empty stock and migration defaults.
 They do not modify authored levels or the player's actual booster inventory.
+
+For the inventory debug window's isolated persistence/service checks (Edit Mode or Play Mode):
+
+```powershell
+unity command script run --file Tests/Boosters/BoosterInventoryDebugChecks.cs --entry BoosterInventoryDebugChecks.Run
+```
+
+These six checks use a temporary PlayerPrefs prefix: non-mutating reads, partial updates, zero values,
+new-session persistence, negative/max values, one live notification and rejection without partial writes.

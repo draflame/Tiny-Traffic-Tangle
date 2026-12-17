@@ -1,5 +1,6 @@
 using TTT.Data.Boosters;
 using TTT.Persistence;
+using TTT.Gameplay.Economy;
 using UnityEngine;
 
 namespace TTT.Gameplay.Boosters
@@ -15,7 +16,9 @@ namespace TTT.Gameplay.Boosters
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
-            if (config != null) Inventory = new BoosterInventory(config, new PlayerPrefsBoosterStore());
+            if (config != null) Inventory = EconomyHost.Instance != null
+                ? new BoosterInventory(config, EconomyHost.Instance.Transactions)
+                : new BoosterInventory(config, new PlayerPrefsBoosterStore());
         }
         private void OnDestroy() { if (Instance == this) Instance = null; }
     }

@@ -43,6 +43,15 @@ Tài liệu này ghi nhận phần booster của phiên làm việc này; các l
 - Kiểm tra ảnh dọc và khôi phục kích thước Game view, level, inventory, time scale sau test.
 - Hướng dẫn tại `Docs/UI_FEEDBACK.md`; không tự commit.
 
+## 2026-12-17 — Cửa sổ debug inventory
+
+- Thêm UI Toolkit EditorWindow tại `TTT/Boosters/Inventory Debug`, cùng hệ UI với Level Painter.
+- Có Current/New amount, Save từng loại, Save All và Reload; chỉ ghi PlayerPrefs khi bấm lưu.
+- Tách debug service; thêm đọc không ghi cho PlayerPrefs store và API SetCounts để cập nhật runtime một lần.
+- Play Mode cập nhật quantity/khả năng bấm ngay. Edit Mode lưu cho lần chơi sau, không sửa SO.
+- Đạt 6 nhóm kiểm tra service riêng prefix; 6 nhóm UI Edit Mode; 8 nhóm UI Play Mode; 10 nhóm logic booster hiện có.
+- Kiểm tra ảnh cửa sổ, khôi phục số lượng thật sau test và dừng Play Mode; chưa commit.
+
 ## 2026-12-17 — Độ khó của level
 
 - Thêm enum `LevelDifficulty` riêng: Normal = 0, Hard = 1, SuperHard = 2.
@@ -50,3 +59,16 @@ Tài liệu này ghi nhận phần booster của phiên làm việc này; các l
 - Hỗ trợ lưu, Save As, mở lại, đổi màn, New, dirty tracking và Undo/Redo; chuẩn hóa snapshot draft cũ thiếu field mới.
 - Đạt tám nhóm kiểm tra qua Unity Editor với asset tạm; cả bốn màn cũ đọc Normal và không bị sửa dữ liệu.
 - Chưa nối phần thưởng Coins; độ khó do designer chọn, solver vẫn chỉ kiểm tra lời giải.
+
+## 2026-12-17 — Economy V1
+
+- Triển khai Coins, thưởng thắng lần đầu theo LevelDifficulty, mua booster bằng Coins và Revive.
+- Tách config SO, DTO/save repository, transaction/wallet/shop/reward services, controller và UI riêng file.
+- Import số lượng booster PlayerPrefs một lần sang save JSON chung, giữ nguyên số 0; giao dịch lưu Coins và booster cùng snapshot.
+- Tạo EconomyHUD prefab và gán scene: Coins, shop modal, Revive trên Lost, reward/retry trên Won.
+- Revive tái sử dụng return planner/animation, trả ba xe gần nhất, tăng giá trong lượt và dùng khóa Resolving chung.
+- Cập nhật debug booster sang nguồn save chung, thêm `TTT/Economy/Debug` cho Coins và reset claim khi test.
+- Đã qua 20 nhóm logic/save, 17 nhóm gameplay UI và 9 nhóm hồi quy nút booster; kiểm tra ảnh HUD/shop/Lost/Won.
+- Kiểm tra thêm cửa sổ debug: 4 nhóm Edit Mode và 5 nhóm Play Mode, cả Coins và booster dùng chung JSON, không sửa legacy keys.
+- Sửa ID trùng trên Level_2/Level_3 thành level_2/level_3; thêm chặn lưu LevelId trùng trong Painter. Bốn nhóm kiểm tra identity đạt.
+- Chưa thêm Lives, Ads, IAP hoặc nhiệm vụ. Chưa build/kiểm tra thiết bị; chưa commit.
