@@ -3360,6 +3360,8 @@ MonoBehaviour:
   source: {fileID: 555247876406430084}
   destination: {fileID: 5245655373639927725}
   coinSprite: {fileID: -1688425015, guid: 7d4ed8ea68ba722498871ebccdacc301, type: 3}
+  poolService: {fileID: 0}
+  coinPrefab: {fileID: 2734224951722270059, guid: 52de2617c1dee6f4291aa69a7302a72c, type: 3}
 --- !u!114 &6943917641910187062
 MonoBehaviour:
   m_ObjectHideFlags: 0

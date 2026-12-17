@@ -8,13 +8,13 @@ Every new winning run grants the configured difficulty reward, including replaye
 
 - `LevelRewardController` announces claim start, saved reward, or failure. Presentation listeners cannot block saving or successful reward settlement.
 - `LevelRewardPresentation` holds the displayed reward before saving, starts flight only after a successful save, and cancels on board reset/disable/failure.
-- `CoinFlightView` creates up to 12 noninteractive coin images on `EconomyHUD/CoinFlightLayer`. They burst from `WonActions/Reward/RewardCoinOrigin`, curve toward `Coins/CoinIcon`, and are removed on completion/interruption. The layer sorts above the result panel and below Settings.
+- `CoinFlightView` rents up to 12 noninteractive coins from the scene PoolService onto `EconomyHUD/CoinFlightLayer`. They burst from `WonActions/Reward/RewardCoinOrigin`, curve toward `Coins/CoinIcon`, and return to the pool on arrival/interruption. The layer sorts above the result panel and below Settings. See [POOLING.md](POOLING.md) for prefab/configuration and lease lifecycle.
 - `CoinsView` reads the real wallet minus the not-yet-presented reward. Each arriving coin reveals a portion of the amount and uses the existing punch feedback. Final cleanup reconciles the exact saved balance. Animations never grant currency.
 - DOTween runs in unscaled time. Replay/Next/Home can interrupt the visual effect without losing or duplicating saved money. Missing effect references fall back to an immediate balance update.
 
 Configure `Assets/ScriptableObjects/UI/CoinFlightConfig.asset`: count, delay, scatter, stagger, burst duration, flight duration/ease, arc offset, icon size and arrival scale. Adjust payouts separately in `Assets/ScriptableObjects/Economy/LevelRewardConfig.asset`.
 
-`EconomyHUD.prefab` owns the presentation components and internal references. Gameplay scene binds `LevelRewardPresentation.rewards` and `.board` to GameplaySystems. The repeatable setup script is `AgentScripts/BuildCoinRewardPresentation.cs`.
+`EconomyHUD.prefab` owns the presentation components and internal references. Gameplay scene binds `LevelRewardPresentation.rewards` and `.board`, plus `CoinFlightView.poolService`, to GameplaySystems. Repeatable setup scripts are `AgentScripts/BuildCoinRewardPresentation.cs` and then `AgentScripts/BuildCoinPooling.cs`.
 
 ## Verification
 

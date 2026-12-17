@@ -313,6 +313,52 @@ Transform:
   - {fileID: 3462406873568390142}
   m_Father: {fileID: 3054224991883190353}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2507212464694210916
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4836811930831082113}
+  - component: {fileID: 8070354682471524569}
+  m_Layer: 0
+  m_Name: PoolManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4836811930831082113
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2507212464694210916}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6250031982720131991}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8070354682471524569
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2507212464694210916}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d215f0ddfddd1fc4ea17de803478ef32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Pooling.PoolService
+  config: {fileID: 11400000, guid: 8ee2fdd120f603d49bec7b40d1f4fbde, type: 2}
+  poolRoot: {fileID: 2730193917892321112}
 --- !u!1 &2546573000350458597
 GameObject:
   m_ObjectHideFlags: 0
@@ -447,9 +493,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TTT.Level.LevelCatalogLoader
   catalog: {fileID: 11400000, guid: c3bf8445d455df64d8292a62cc24b10b, type: 2}
-  generator: {fileID: 737035016199680106}
   startingLevelIndex: 3
   loadOnStart: 1
+  useSavedProgressOnStart: 1
+  generator: {fileID: 737035016199680106}
 --- !u!1 &4622406592595914940
 GameObject:
   m_ObjectHideFlags: 0
@@ -577,7 +624,39 @@ Transform:
   m_Children:
   - {fileID: 6250031982720131991}
   - {fileID: 5380311062212857270}
+  - {fileID: 2730193917892321112}
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5414345461655355470
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2730193917892321112}
+  m_Layer: 0
+  m_Name: PoolRoot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &2730193917892321112
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5414345461655355470}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3054224991883190353}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6682074680975294359
 GameObject:
@@ -617,6 +696,7 @@ Transform:
   - {fileID: 1416991278936401139}
   - {fileID: 3491750779741854747}
   - {fileID: 3457519436198100308}
+  - {fileID: 4836811930831082113}
   m_Father: {fileID: 3054224991883190353}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7177954780993399156

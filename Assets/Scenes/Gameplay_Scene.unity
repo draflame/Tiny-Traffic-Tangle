@@ -25459,6 +25459,17 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1496834111}
   m_Mesh: {fileID: 3345963989922463391, guid: 39b5377d07997924daa4957aab7eada3, type: 3}
+--- !u!114 &1500327403 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8070354682471524569, guid: 067d890990319174488bde1dad45adbe, type: 3}
+  m_PrefabInstance: {fileID: 5738572613123769587}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d215f0ddfddd1fc4ea17de803478ef32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Pooling.PoolService
 --- !u!1 &1502561583
 GameObject:
   m_ObjectHideFlags: 0
@@ -29511,6 +29522,10 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 8666717584302380361, guid: deab4947aee75d5448331ce37c6d6a22, type: 3}
+      propertyPath: poolService
+      value: 
+      objectReference: {fileID: 1500327403}
     - target: {fileID: 8827042903393942761, guid: deab4947aee75d5448331ce37c6d6a22, type: 3}
       propertyPath: m_AdditionalShaderChannelsFlag
       value: 25

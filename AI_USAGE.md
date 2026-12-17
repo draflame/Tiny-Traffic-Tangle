@@ -169,3 +169,14 @@ Tài liệu này ghi nhận phần booster của phiên làm việc này; các l
 - Xác minh: Economy 20, Progression 28, WinReward 12 kiểm tra logic đạt; test thật màn đã nhận thưởng vẫn +100, HUD giữ 1000 trong khi ví đã lưu 1100 rồi tăng tới đúng số dư. Đã xem ảnh coin đang bay và khi hoàn tất.
 - Runtime test thêm replay lần hai nhận tiền, hủy hiệu ứng khi replay, lỗi save không chạy hiệu ứng, retry đúng một lần và timeScale 0 vẫn hoàn tất. Lỗi fixture thiếu xe/exit trong test thuần đã sửa bằng level hợp lệ; không có lỗi runtime mới.
 - Đã dừng Play và khôi phục JSON cùng .bak khớp SHA256 trước test. Source dựng UI/test ở AgentScripts và Tests; ảnh local trong Temp. Chưa commit.
+
+## 2026-12-18 — Lõi pooling và pool Coins
+
+- Yêu cầu: triển khai lõi pooling theo prefab, pool coin và nối vào hiệu ứng bay hiện tại; tách class/config SO thành file riêng.
+- Thêm PoolConfig/PoolEntry, PoolService, PrefabPool bọc UnityEngine.Pool.ObjectPool, PooledInstance, PoolLease, PoolScope và IPoolable. Prewarm đúng số instance; giới hạn lượng inactive; chặn handle cũ, trả nhầm pool/trả hai lần; thu hồi theo scope dù đổi parent.
+- Thêm CoinPoolLifecycle và FlyingCoin prefab. GameplaySystems có PoolManager + PoolRoot inactive, SO GameplayPoolConfig prewarm 12/max inactive 30. Runtime dùng reference scene rõ ràng, pool giải phóng theo Gameplay scene.
+- CoinFlightView lấy coin inactive, cấu hình rồi activate; trả pool khi tới HUD, Stop/disable/reset/scene unload. Các tween/callback kiểm tra playback và lease version; giữ nguyên thưởng, HUD, thời gian unscaled và đường bay.
+- Đọc hướng dẫn Unity đang dùng: scripts.md, editor-lifecycle-and-observability.md và UICanvas.md. Builder loại GeneratedEnvironment do ExecuteAlways tự tạo khi mở prefab; giữ manager prefab không chứa preview.
+- Kiểm tra đạt: Gameplay prefab 123, core pool 17, pooled coin 12; các lượt bay dùng lại đúng instance ID và TotalCreated giữ 12 → 12. Test Home giữa hiệu ứng dọn sạch, không callback cũ, quay lại Gameplay prewarm mới đúng 12.
+- Test thật thắng/replay, hủy khi replay, lỗi save không bay, retry đúng một lần và timeScale 0 đều đạt. Đã xem ảnh Temp/PooledCoinFlight.png; Console không có lỗi mới.
+- Dừng Play, khôi phục save JSON và .bak đúng hash trước test, giữ Menu scene đang sửa. Tài liệu Docs/POOLING.md và source dựng UI/test riêng; chưa commit.
