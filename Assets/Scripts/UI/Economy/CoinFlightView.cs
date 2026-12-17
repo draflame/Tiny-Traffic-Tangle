@@ -23,6 +23,7 @@ namespace TTT.UI.Economy
         public bool IsPlaying => sequence != null && sequence.IsActive();
         public int ActiveCoinCount => scope?.ActiveCount ?? 0;
         public event Action Interrupted;
+        public event Action CoinArrived;
 
         public bool Play(int amount, Action<int> delivered, Action completed)
         {
@@ -65,6 +66,7 @@ namespace TTT.UI.Economy
                         if (!IsCurrent(version, lease)) return;
                         arrived++; scope.Return(lease);
                         delivered?.Invoke((int)((long)amount * arrived / count));
+                        CoinArrived?.Invoke();
                     });
                     sequence.Insert(delay, coin);
                 }

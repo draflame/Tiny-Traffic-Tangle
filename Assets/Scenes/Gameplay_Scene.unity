@@ -29559,6 +29559,17 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1422067701}
   m_SourcePrefab: {fileID: 100100000, guid: deab4947aee75d5448331ce37c6d6a22, type: 3}
+--- !u!114 &1708090535 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8666717584302380361, guid: deab4947aee75d5448331ce37c6d6a22, type: 3}
+  m_PrefabInstance: {fileID: 1708090534}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61c2f4b77656eaf4ba7ba13b0c901a00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.UI.Economy.CoinFlightView
 --- !u!1 &1710871332
 GameObject:
   m_ObjectHideFlags: 0
@@ -37193,6 +37204,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4015839552014539125, guid: 067d890990319174488bde1dad45adbe, type: 3}
+      propertyPath: coins
+      value: 
+      objectReference: {fileID: 1708090535}
     - target: {fileID: 5166833257410062267, guid: 067d890990319174488bde1dad45adbe, type: 3}
       propertyPath: m_Name
       value: GameplaySystems

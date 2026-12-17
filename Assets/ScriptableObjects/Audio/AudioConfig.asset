@@ -12,9 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d196e0fbe059f843b2a553931976601, type: 3}
   m_Name: AudioConfig
   m_EditorClassIdentifier: Assembly-CSharp::TTT.Data.Audio.AudioConfig
-  menuMusic: {fileID: 0}
-  gameplayMusic: {fileID: 0}
-  buttonClick: {fileID: 0}
-  carMove: {fileID: 0}
-  win: {fileID: 0}
-  lose: {fileID: 0}
+  menuMusic: {fileID: 8300000, guid: 464cf80f94b58504bb0849ed58a12d33, type: 3}
+  gameplayMusic: {fileID: 8300000, guid: 3a04ea128be142a45a76373fa1ea4100, type: 3}
+  buttonClick: {fileID: 8300000, guid: 080761a08410a1248b1716f616400be8, type: 3}
+  carMove: {fileID: 8300000, guid: b6a418699dfcd314b89acc98eb4b1eeb, type: 3}
+  win: {fileID: 8300000, guid: d581c17b4b41bff439c9e43d167890da, type: 3}
+  lose: {fileID: 8300000, guid: eb74ba499bd83dc4e9b594efe3619a98, type: 3}
+  musicVolume: 0.35
+  soundCues:
+  - {fileID: 11400000, guid: f14b996ca3cff1a43b61561d3f8fe6f3, type: 2}
+  - {fileID: 11400000, guid: 3744128a5091476418383fb7a4d05322, type: 2}
+  - {fileID: 11400000, guid: bd18396e3a43c6940a400f01d0a52b4c, type: 2}
+  - {fileID: 11400000, guid: ebf867e1d08c02f45bffb9462559b647, type: 2}
+  - {fileID: 11400000, guid: 0aebc660ce995c64197613fe00058339, type: 2}
+  - {fileID: 11400000, guid: 5f9e0ca0b0f94524aa5030a23b1ba462, type: 2}
+  - {fileID: 11400000, guid: 437d28784f0f5f84883d476bbde84166, type: 2}
+  - {fileID: 11400000, guid: 0c21a3cdc15b6ff4c8838026461f2e9d, type: 2}
+  - {fileID: 11400000, guid: f53d9063dd2261548a0dad4f31b7e1b4, type: 2}
+  - {fileID: 11400000, guid: 4191faf9abe28f441a8c369eedc5d9cd, type: 2}
+  - {fileID: 11400000, guid: 5839e53b2d54dc44e937a77197183291, type: 2}
+  - {fileID: 11400000, guid: 896bcf58531ff1f41bfef9e91e8f9275, type: 2}
+  - {fileID: 11400000, guid: 66f3dc65720b9ac40b8762faddca5a5f, type: 2}

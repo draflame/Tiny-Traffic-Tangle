@@ -200,3 +200,14 @@ Tài liệu này ghi nhận phần booster của phiên làm việc này; các l
 - Builder BuildTerrainPooling thêm lifecycle vào ba prefab và tính prewarm theo catalog x2: floor72, wall138, border62; giữ scene đang sửa.
 - Đạt 27 kiểm tra runtime/20 board builds với hai bộ cell size và border dimensions, reset, rollback và Next qua nút thắng thật; tổng tạo terrain giữ 72/138/62. Lifecycle đạt15 kiểm tra, Home giải phóng mọi terrain. Đã xem Temp/PooledTerrainBoard.png.
 - Regression: car pool35, gameplay14 nhóm, prefab125, Editor preview6 đều đạt. Compile thành công, Console không lỗi mới. Đã dừng Play và khôi phục JSON/.bak đúng hash, giữ dirty Menu scene. Chưa commit.
+
+## 2026-12-18 — Audio manager và bộ cue gameplay
+
+- Yêu cầu: thêm Menu/Gameplay music, active/passive car click, button, coin, Shuffle, Magnet, Lose, Enter Level, Level Change, Win, Undo, Car Match.
+- Người dùng xác nhận bộ Audio Clips có quyền dùng; gán clip hiện có. Mở rộng AudioHost/AudioServices sẵn có, không tạo singleton thứ hai; giữ PlayerPrefs Settings, hai source Music/SFX, mute độc lập và master volume.
+- Tách SoundCue enum và SoundCueDefinition SO thành script riêng; tạo13 cue asset riêng (bao gồm SuperUndo), clip/gain/cooldown có thể chỉnh. AudioConfig giữ hai nhạc nền, music gain và cue catalog. Undo/SuperUndo dùng chung clip hiện có nhưng hai SO độc lập.
+- SceneAudioController nối sự kiện click xe hợp lệ/bị kẹt, booster thành công, consume, coin tới HUD, load màn và thắng/thua. Bỏ phát CarMove theo mọi trạng thái Resolving; dọn SFX khi reset/chuyển scene, giữ một manager xuyên scene.
+- SFX dùng DecompressOnLoad/preload, nhạc Streaming, Vorbis quality0.75; thay importer qua API Editor. Không sửa mixer hay volume hệ điều hành. Đã đọc scripts.md của package để chạy authoring/test; code setup trong AgentScripts/BuildAudioCues.cs.
+- Test thật21 kiểm tra ghi nhận đủ13 cue, chuyển nhạc, toggle/volume/cooldown, một AudioListener và dữ liệu clip có tín hiệu; về Menu giữ một AudioHost và nhạc Menu hoạt động. Settings11 và prefab129 đạt.
+- Lần kiểm tra đọc PCM đầu dùng clip đang Streaming nên GetData báo lỗi; đã sửa import SFX và chạy lại đạt. Builder cũng sửa preload sang SampleSettings phù hợp Unity6.3. Không thêm log kiểm tra vào runtime scripts.
+- Đã dừng Play, khôi phục JSON/.bak đúng SHA256 trước test và settings audio; giữ Menu scene đang sửa. Chưa test nghe trên loa/device/build. Docs/AUDIO.md ghi rõ nguồn clip theo xác nhận người dùng và mapping. Chưa commit.

@@ -33,6 +33,7 @@ namespace TTT.Gameplay
         public event Action<BoardInteractionState> RunStateChanged;
         public event Action StateChanged;
         public event Action SessionReset;
+        public event Action<bool> CarClicked;
         public event Func<bool> PlayerActionRequested;
         public bool InputLocked { get; private set; }
         public bool IsPaused { get; private set; }
@@ -137,6 +138,7 @@ namespace TTT.Gameplay
                     if (Session.TryMove(car.Cell, path, out var result))
                     {
                         car.SetPathAvailable(true);
+                        CarClicked?.Invoke(true);
                         SetRunState(BoardInteractionState.Resolving);
                         StartCoroutine(ResolveMove(car, path, result));
                     }
@@ -145,6 +147,7 @@ namespace TTT.Gameplay
             }
 
             SelectionStatus = CarSelectionStatus.Blocked;
+            CarClicked?.Invoke(false);
             if (car.TryGetComponent<CarSelectionFeedback>(out var feedback)) feedback.ShowBlocked();
         }
 

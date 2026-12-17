@@ -18,6 +18,7 @@ namespace TTT.Presentation
         public bool IsConfigured => config != null;
         public bool IsPlaying => activeSequence != null && activeSequence.IsActive();
         public bool LastPlaybackCompleted { get; private set; }
+        public event Action ConsumeStarted;
 
         public IEnumerator Consume(IReadOnlyList<CarView> cars)
         {
@@ -27,6 +28,7 @@ namespace TTT.Presentation
                 if (car == null || car.VisualRoot == null || car.VisualRoot == car.transform)
                     throw new InvalidOperationException("Consume requires a separate VisualRoot on every car.");
             if (cars.Count == 0) yield break;
+            ConsumeStarted?.Invoke();
             var sequence = DOTween.Sequence().SetTarget(this).SetLink(gameObject, LinkBehaviour.KillOnDisable);
             activeSequence = sequence;
             var shrinkTime = config.PulseDuration + config.HoldDuration;

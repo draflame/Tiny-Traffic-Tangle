@@ -594,6 +594,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TTT.Audio.SceneAudioController
   gameplay: 1
   board: {fileID: 2167616781250735779}
+  generator: {fileID: 737035016199680106}
+  loader: {fileID: 7676221480332503957}
+  boosters: {fileID: 432313335687682030}
+  consume: {fileID: 1904040115870744086}
+  coins: {fileID: 0}
 --- !u!1 &5166833257410062267
 GameObject:
   m_ObjectHideFlags: 0

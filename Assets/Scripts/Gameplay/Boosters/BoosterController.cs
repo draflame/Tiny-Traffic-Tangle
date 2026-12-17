@@ -21,6 +21,7 @@ namespace TTT.Gameplay.Boosters
         private Dictionary<BoosterType, IBoosterAnimation> animations;
         private GameSession operation;
         public event Action Changed;
+        public event Action<BoosterType> BoosterUsed;
         public string Message { get; private set; } = "";
         public BoosterInventory Inventory => (BoosterInventoryHost.Instance != null ? BoosterInventoryHost.Instance : inventoryHost)?.Inventory;
         public BoardInteractionState Phase => board != null ? board.RunState : BoardInteractionState.Ready;
@@ -85,6 +86,7 @@ namespace TTT.Gameplay.Boosters
             if (board.Session != plan.Source || !plan.Source.Commit(plan))
             { Inventory.Grant(type, 1); board.CompleteBooster(plan.Source); return false; }
             Message = ""; operation = plan.Source; Notify();
+            BoosterUsed?.Invoke(type);
             StartCoroutine(RoutineGuard.Run(Execute(plan), error => Recover(plan.Source, error)));
             return true;
         }
