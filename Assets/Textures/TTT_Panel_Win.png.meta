@@ -113,13 +113,13 @@ TextureImporter:
       name: Panel_Win
       rect:
         serializedVersion: 2
-        x: 29
-        y: 40
-        width: 1060
-        height: 1334
+        x: 2
+        y: 7
+        width: 1118
+        height: 1385
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 190.06, y: 190.06, z: 190.06, w: 190.06}
       customData: 
       outline: []
       physicsShape: []

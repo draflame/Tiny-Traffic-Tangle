@@ -125,3 +125,26 @@ Tài liệu này ghi nhận phần booster của phiên làm việc này; các l
 - Thêm event LevelLoaded để cập nhật dạng Level 5 theo catalog index + 1, không phụ thuộc tên file SO.
 - Đạt 6 kiểm tra Play Mode: vào màn, tải màn 4, Next sang 5, chơi lại, tải sai index và bật lại view; Console không lỗi.
 - Khôi phục save/progress sau test, dừng Play Mode; chưa commit.
+
+## 2026-12-18 — UI thắng/thua bằng asset panel
+
+- Cập nhật LevelResultUI prefab dùng Panel_Win/Panel_Lose, giữ đúng tỉ lệ, căn tiêu đề/nội dung/nút và thêm mặt nền kín để dễ đọc.
+- Giữ các Button/callback Next Level, Replay, Revive và retry reward; dùng lại atlas nút và UIButtonTween config.
+- Thêm ResultActionsLayout để căn nhóm Revive/thưởng của EconomyHUD theo slot trong panel, giữ Canvas và logic economy cũ.
+- Kiểm tra Play Mode bằng thắng/thua thật: Next, chơi lại và trừ mạng đúng, Revive trừ Coins, màn hoàn thành catalog và pointer raycast của nút.
+- Xem ảnh Win/Lose, Console không lỗi. Khôi phục save/backup/progress sau test; chưa commit/build.
+
+## 2026-12-18 — Result UI V2: asset sạch, ribbon, illustration, English
+
+- Dùng built-in imagegen tạo 3 khung rỗng sạch, 2 ribbon, 2 minh họa thắng/thua và 1 nút Next; thay 4 PNG panel cũ, giữ GUID/sprite identity. Trung tâm frame alpha 0, không còn ring dơ.
+- Tạo prefab chữ WIN/LOSE bằng đúng ICIELCADENA SDF, prefab nút icon Home/Replay/Next và material preset cho body/heading; không dùng AI để mô phỏng font.
+- Thêm ResultVisualConfig SO; bố trí ribbon + minh họa + nội dung tiếng Anh, hàng ngang 3 nút vuông chỉ icon. Next hiện nhưng khóa khi thua/hết màn.
+- Nối Home vào SceneFlow/Lives; giữ Next, Replay, Revive và retry reward. Điều hướng chờ lưu thưởng thành công.
+- Sửa lớp nền Settings/Menu Shop đi kèm frame xanh mới; UI fill bảo đảm popup kín nền, giữ hình nguyên gốc imagegen.
+- Kiểm tra Win/Lose/Next/Replay/Revive, kết thúc catalog, font identity, button geometry/raycast, Home thắng không trừ mạng và Home thua trừ 1, lỗi lưu thưởng và Retry.
+- Đã xem ảnh, Console không lỗi; khôi phục save/backup/progress sau test. Prompt tại ArtSource/UI/RESULTS_V2.md. Chưa commit/build.
+
+## 2026-12-18 — Ẩn nút điều hướng không khả dụng
+
+- NavigationRow dùng SetActive(false) thay vì hiển thị nút bị disable; HorizontalLayoutGroup tự căn giữa các nút còn lại.
+- Giữ guard cho Next/Replay/Home và bỏ focus khỏi nút vừa ẩn; cập nhật kiểm tra/tài liệu theo trạng thái active.

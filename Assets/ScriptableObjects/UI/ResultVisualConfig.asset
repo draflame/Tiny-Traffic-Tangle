@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b1041e02af6e5c4b8f1a164c853b736, type: 3}
+  m_Name: ResultVisualConfig
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Data.UI.ResultVisualConfig
+  font: {fileID: 11400000, guid: c5a68629ba14b5043984929f794c275f, type: 2}
+  winFrame: {fileID: 2030506507, guid: 048b1ddd473393a428d8c4c212e80f30, type: 3}
+  loseFrame: {fileID: 1328763293, guid: faf783b36c2c5b14c94d7b252d2ba720, type: 3}
+  winRibbon: {fileID: -989039187, guid: f4b4a28cc115c2e4d8737c1749a2265f, type: 3}
+  loseRibbon: {fileID: 972763766, guid: 0e2a0601a4cefdf4e859ec6921bdefd3, type: 3}
+  winIllustration: {fileID: 685100261, guid: 25694820a229b9a4fb61af1f24e901c1, type: 3}
+  loseIllustration: {fileID: -1371194915, guid: 35422ec2220a82c489db08ba091db06d, type: 3}
+  winBackground: {r: 1, g: 0.96, b: 0.84, a: 1}
+  loseBackground: {r: 0.84, g: 0.95, b: 1, a: 1}

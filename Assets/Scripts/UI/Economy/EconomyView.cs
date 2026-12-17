@@ -17,6 +17,8 @@ namespace TTT.UI.Economy
         [SerializeField] private UnityEngine.UI.Button nextLevelButton, replayButton;
         [SerializeField] private GameObject shopRoot, lostActions, wonActions;
         [SerializeField] private TMP_Text reviveText, rewardText, messageText, shopBalanceText;
+        [SerializeField] private TMP_Text reviveHintText;
+        [SerializeField] private TTT.UI.LevelResultView resultView;
         [SerializeField] private ShopOfferButtonView[] offers = Array.Empty<ShopOfferButtonView>();
         private EconomyTransactionService transactions;
         private ShopService shop;
@@ -75,13 +77,19 @@ namespace TTT.UI.Economy
             lostActions.SetActive(phase == BoardInteractionState.Lost);
             wonActions.SetActive(phase == BoardInteractionState.Won);
             reviveButton.interactable = revive.CanRevive(out var reviveReason);
-            reviveText.text = "REVIVE  " + revive.Price + " Coins";
-            reviveText.text += "\n" + (!string.IsNullOrEmpty(revive.Message) ? revive.Message : reviveReason ?? "Return " + revive.ReturnCount + " cars to the board");
+            reviveText.text = "REVIVE  " + revive.Price + " COINS";
+            var reviveHint = !string.IsNullOrEmpty(revive.Message) ? revive.Message : reviveReason ?? "Return " + revive.ReturnCount + " cars to the board";
+            if (reviveHintText != null) reviveHintText.text = reviveHint;
+            else reviveText.text += "\n" + reviveHint;
             rewardText.text = rewards.RewardSettled
                 ? rewards.RewardAmount > 0 ? "+" + rewards.RewardAmount + " Coins!" : "First-clear reward already received."
                 : "Could not save the reward. Please retry.";
-            if (nextLevelButton != null) nextLevelButton.interactable = phase != BoardInteractionState.Won || rewards.RewardSettled;
-            if (replayButton != null) replayButton.interactable = phase != BoardInteractionState.Won || rewards.RewardSettled;
+            if (resultView != null) resultView.SetProgressionAllowed(phase != BoardInteractionState.Won || rewards.RewardSettled);
+            else
+            {
+                if (nextLevelButton != null) nextLevelButton.interactable = phase != BoardInteractionState.Won || rewards.RewardSettled;
+                if (replayButton != null) replayButton.interactable = phase != BoardInteractionState.Won || rewards.RewardSettled;
+            }
             retryRewardButton.gameObject.SetActive(phase == BoardInteractionState.Won && !rewards.RewardSettled);
             shopBalanceText.text = transactions.Coins + " Coins";
             foreach (var row in offers)

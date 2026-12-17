@@ -113,13 +113,13 @@ TextureImporter:
       name: Panel_Lose
       rect:
         serializedVersion: 2
-        x: 41
-        y: 59
-        width: 1038
-        height: 1328
+        x: 5
+        y: 1
+        width: 1111
+        height: 1394
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 188.87, y: 188.87, z: 188.87, w: 188.87}
       customData: 
       outline: []
       physicsShape: []

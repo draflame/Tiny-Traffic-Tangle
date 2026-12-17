@@ -1,6 +1,7 @@
 using TTT.Gameplay;
 using TTT.Level;
 using UnityEngine;
+using TTT.Navigation;
 
 namespace TTT.UI
 {
@@ -10,6 +11,7 @@ namespace TTT.UI
         [SerializeField] private BoardInteractionController controller;
         [SerializeField] private LevelResultView view;
         [SerializeField] private LevelCatalogLoader levelLoader;
+        [SerializeField] private SceneFlowController sceneFlow;
 
         private void OnEnable()
         {
@@ -17,16 +19,20 @@ namespace TTT.UI
             controller.RunStateChanged += Refresh;
             view.ReplayRequested += Replay;
             view.NextLevelRequested += NextLevel;
+            view.HomeRequested += Home;
+            if (sceneFlow != null) sceneFlow.Changed += RefreshNavigation;
             Refresh(controller.RunState);
         }
 
         private void OnDisable()
         {
             if (controller != null) controller.RunStateChanged -= Refresh;
+            if (sceneFlow != null) sceneFlow.Changed -= RefreshNavigation;
             if (view != null)
             {
                 view.ReplayRequested -= Replay;
                 view.NextLevelRequested -= NextLevel;
+                view.HomeRequested -= Home;
             }
         }
 
@@ -47,6 +53,11 @@ namespace TTT.UI
         }
 
         private void Replay() => controller.RestartBoard();
+        private void RefreshNavigation() => view.SetNavigationBusy(sceneFlow != null && sceneFlow.IsLoading);
+        private void Home()
+        {
+            if (sceneFlow != null && !sceneFlow.TryHome()) view.ShowNavigationError(sceneFlow.Message);
+        }
 
         private void NextLevel()
         {
