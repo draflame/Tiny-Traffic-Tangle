@@ -1152,6 +1152,7 @@ GameObject:
   - component: {fileID: 3742871404374718006}
   - component: {fileID: 5338700190314978465}
   - component: {fileID: 6237840245574059495}
+  - component: {fileID: 2810565187033140797}
   m_Layer: 0
   m_Name: Car_Prb
   m_TagString: Untagged
@@ -1243,6 +1244,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TTT.Presentation.CarExhaustView
   config: {fileID: 11400000, guid: 084c171214f07de48ad2365dba2b30dc, type: 2}
   exhaustPoint: {fileID: 4028429929026030667}
+--- !u!114 &2810565187033140797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6520211739561413978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5a7db1ec0ac87f4f9bb6fa2f1198b81, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Presentation.CarMotionFeedback
+  config: {fileID: 11400000, guid: cc8e67ac070aac940b670a41df8ad2e3, type: 2}
 --- !u!1 &6569901444752209458
 GameObject:
   m_ObjectHideFlags: 0

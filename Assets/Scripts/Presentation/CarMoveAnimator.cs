@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using TTT.Data;
+using TTT.Level;
 using UnityEngine;
 
 namespace TTT.Presentation
@@ -10,48 +11,91 @@ namespace TTT.Presentation
     {
         [SerializeField] private CarMotionConfig config;
         private CarExhaustView activeExhaust;
+        private CarMotionFeedback activeFeedback;
         public bool IsConfigured => config != null;
+        public float CurrentSpeed { get; private set; }
 
         public IEnumerator Move(CarView car, IReadOnlyList<Vector3> points, Quaternion finalRotation)
         {
             if (config == null) throw new System.InvalidOperationException("Car motion config is missing.");
             car.TryGetComponent<CarExhaustView>(out var exhaust);
+            car.TryGetComponent<CarMotionFeedback>(out var feedback);
             activeExhaust = exhaust;
+            activeFeedback = feedback;
+            CurrentSpeed = 0f;
+            var path = new CarMotionPath(car.transform.position, points);
+            var travelled = 0f;
+            var setup = GetComponent<LevelSetup>();
+            var boardFrame = setup != null ? setup.BoardRoot : null;
+            var up = boardFrame != null ? boardFrame.up : transform.up;
+            var edgeZ = setup != null ? new BoardGeometry(setup.Level, setup.VisualConfig.CellSize).BottomEdgeZ
+                - setup.VisualConfig.BorderWidth * 0.5f : 0f;
             if (exhaust != null) exhaust.BeginDrive();
+            if (feedback != null) feedback.BeginDrive();
             try
             {
-                foreach (var point in points)
+                for (var i = 1; i < path.Count; i++)
                 {
+                    var point = path[i];
                     while (Vector3.Distance(car.transform.position, point) > 0.001f)
                     {
-                        var direction = Vector3.ProjectOnPlane(point - car.transform.position, transform.up);
+                        var deltaTime = Time.deltaTime;
+                        var targetSpeed = CarSpeedProfile.TargetSpeed(config, path.TotalLength - travelled,
+                            path.DistanceToNextCorner(i, travelled));
+                        CurrentSpeed = CarSpeedProfile.Step(CurrentSpeed, targetSpeed, deltaTime, config);
+                        var previousRotation = car.transform.rotation;
+                        var direction = Vector3.ProjectOnPlane(point - car.transform.position, up);
                         if (direction.sqrMagnitude > 0.000001f)
                         {
-                            var rotation = Quaternion.LookRotation(-direction, transform.up);
+                            var rotation = Quaternion.LookRotation(-direction, up);
                             car.transform.rotation = Quaternion.RotateTowards(car.transform.rotation, rotation,
-                                Mathf.Max(1f, config.TurnSpeed) * Time.deltaTime);
+                                config.TurnSpeed * deltaTime);
                         }
                         var previousPosition = car.transform.position;
                         car.transform.position = Vector3.MoveTowards(previousPosition, point,
-                            Mathf.Max(0.1f, config.MoveSpeed) * Time.deltaTime);
+                            CurrentSpeed * deltaTime);
+                        travelled += Vector3.Distance(previousPosition, car.transform.position);
+                        if (feedback != null)
+                        {
+                            var angle = Vector3.SignedAngle(previousRotation * Vector3.back,
+                                car.transform.rotation * Vector3.back, up);
+                            feedback.UpdateTurn(angle, CurrentSpeed / config.MoveSpeed, deltaTime, boardFrame, edgeZ);
+                        }
                         if (exhaust != null) exhaust.EmitMovement(previousPosition, car.transform.position);
                         yield return null;
                     }
+                    travelled += Vector3.Distance(car.transform.position, point);
                     car.transform.position = point;
                 }
+                CurrentSpeed = 0f;
+                if (exhaust != null) exhaust.EndDrive();
+                while (Quaternion.Angle(car.transform.rotation, finalRotation) > 0.05f)
+                {
+                    car.transform.rotation = Quaternion.RotateTowards(car.transform.rotation, finalRotation,
+                        config.TurnSpeed * Time.deltaTime);
+                    if (feedback != null) feedback.UpdateTurn(0f, 0f, Time.deltaTime, boardFrame, edgeZ);
+                    yield return null;
+                }
                 car.transform.rotation = finalRotation;
+                if (feedback != null) yield return feedback.PlayArrival();
             }
             finally
             {
                 if (exhaust != null) exhaust.EndDrive();
+                if (feedback != null) feedback.Cancel();
                 if (activeExhaust == exhaust) activeExhaust = null;
+                if (activeFeedback == feedback) activeFeedback = null;
+                CurrentSpeed = 0f;
             }
         }
 
         public void ClearEffects()
         {
             if (activeExhaust != null) activeExhaust.Clear();
+            if (activeFeedback != null) activeFeedback.Cancel();
             activeExhaust = null;
+            activeFeedback = null;
+            CurrentSpeed = 0f;
         }
 
         private void OnDisable() => ClearEffects();

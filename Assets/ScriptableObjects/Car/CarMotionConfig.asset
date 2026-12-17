@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TTT.Data.CarMotionConfig
   moveSpeed: 6
   turnSpeed: 720
+  acceleration: 18
+  deceleration: 24
+  cornerSpeed: 3
