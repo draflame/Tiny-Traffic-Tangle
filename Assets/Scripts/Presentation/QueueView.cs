@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using TTT.Data;
+using TTT.Level;
 using UnityEngine;
 
 namespace TTT.Presentation
@@ -9,12 +10,14 @@ namespace TTT.Presentation
     public sealed class QueueView : MonoBehaviour
     {
         [SerializeField] private QueueVisualConfig config;
+        [SerializeField] private BoardGenerator generator;
         [SerializeField, HideInInspector] private Transform generatedRoot;
         private readonly Dictionary<Vector2Int, CarView> cars = new Dictionary<Vector2Int, CarView>();
         private Transform carsRoot;
         private int capacity;
 
         public int VisibleCarCount => cars.Count;
+        public Transform CarsRoot => carsRoot;
         public bool IsConfigured => config != null && config.SlotPrefab != null
             && TryGetComponent<QueueAnimator>(out var arrange) && arrange.IsConfigured
             && TryGetComponent<CarConsumeAnimator>(out var consume) && consume.IsConfigured;
@@ -43,6 +46,11 @@ namespace TTT.Presentation
         public void Clear()
         {
             CancelAnimations();
+            if (generatedRoot == null) generatedRoot = transform.Find("GeneratedQueue");
+            var release = new HashSet<CarView>(cars.Values);
+            if (generatedRoot != null)
+                foreach (var car in generatedRoot.GetComponentsInChildren<CarView>(true)) release.Add(car);
+            foreach (var car in release) ReturnCar(car);
             cars.Clear();
             carsRoot = null;
             if (generatedRoot == null) generatedRoot = transform.Find("GeneratedQueue");
@@ -83,18 +91,22 @@ namespace TTT.Presentation
         {
             if (matched.Count == 0) yield break;
             var matchedViews = new List<CarView>();
+            var handles = new List<CarViewHandle>();
             foreach (var entry in matched)
             {
                 var car = cars[entry.Cell];
                 matchedViews.Add(car);
+                handles.Add(new CarViewHandle(car));
             }
             var animator = GetComponent<CarConsumeAnimator>();
             yield return animator.Consume(matchedViews);
             if (!animator.LastPlaybackCompleted) yield break;
-            foreach (var car in matchedViews)
+            foreach (var handle in handles)
             {
+                if (!handle.IsValid) continue;
+                var car = handle.View;
                 cars.Remove(car.Cell);
-                Release(car.gameObject);
+                ReturnCar(car);
             }
         }
 
@@ -105,6 +117,14 @@ namespace TTT.Presentation
         }
 
         private void OnDisable() => CancelAnimations();
+
+        private void ReturnCar(CarView car)
+        {
+            if (car == null) return;
+            if (generator != null) generator.ReturnCarView(car);
+            else if (!Application.isPlaying) Release(car.gameObject);
+            else throw new System.InvalidOperationException("Queue requires its BoardGenerator to return pooled cars.");
+        }
 
         private static void Release(GameObject target)
         {

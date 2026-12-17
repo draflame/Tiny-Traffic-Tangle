@@ -180,3 +180,14 @@ Tài liệu này ghi nhận phần booster của phiên làm việc này; các l
 - Kiểm tra đạt: Gameplay prefab 123, core pool 17, pooled coin 12; các lượt bay dùng lại đúng instance ID và TotalCreated giữ 12 → 12. Test Home giữa hiệu ứng dọn sạch, không callback cũ, quay lại Gameplay prewarm mới đúng 12.
 - Test thật thắng/replay, hủy khi replay, lỗi save không bay, retry đúng một lần và timeScale 0 đều đạt. Đã xem ảnh Temp/PooledCoinFlight.png; Console không có lỗi mới.
 - Dừng Play, khôi phục save JSON và .bak đúng hash trước test, giữ Menu scene đang sửa. Tài liệu Docs/POOLING.md và source dựng UI/test riêng; chưa commit.
+
+## 2026-12-18 — Pool xe, consume/booster và reset sạch
+
+- Yêu cầu: pool xe, nối consume/Undo/Super Undo/Magnet/reset; dọn màu, VisualRoot, khói và tween; tách các class/config.
+- Thêm CarViewScope, CarPoolLifecycle, CarViewHandle thành file riêng; thêm CurrentLease/IsPoolOwned vào PooledInstance. Lifecycle giữ pose prefab và bánh, reset cell/material/tint/property block/độ tối, collider/renderer, feedback, smoke và tween khi trả/lấy lại.
+- BoardGenerator sở hữu scope theo từng thế hệ board, kể cả xe đổi parent sang queue/đang chạy. Dựng board mới trong PendingBoard, rollback scope mới khi lỗi; báo clear để dừng coroutine/tween trước khi trả scope cũ. Sửa trường hợp clear fallback tìm nhầm root mới khi chưa có board cũ.
+- QueueView trả xe về scope sau consume và khi clear, kể cả xe tạm unregister còn nằm trong hierarchy queue. Magnet/DeleteCarView và phục hồi board/queue đều dùng factory pool. Undo/Super Undo/Revive giữ nguyên instance và lease. Thêm guard phiên sử dụng cho move/return/Magnet/Shuffle/queue và pose restore.
+- Gắn lifecycle/PooledInstance vào Car_Prb, giữ nguyên model/material/pivot; nối reference nội bộ GameplaySystems. GameplayPoolConfig thêm entry xe prewarm/max inactive 48 để đủ hai board 24 xe cùng tồn tại lúc chuyển màn; Coins vẫn entry cũ. Không thêm một nguồn cấu hình prefab xe trùng lặp.
+- Kiểm tra đạt: 35 luồng pool xe, 8 lifecycle/reset hình ảnh, 6 Editor preview, 125 prefab; 14 nhóm gameplay cũ gồm cả 4 booster và Revive vẫn đạt. Test reset giữa drive, Undo, Super Undo, consume và Magnet rồi tái sử dụng instance không bị callback cũ; tổng xe tạo ra 48 → 48.
+- Test Home có cả xe trên board và queue dọn đủ 9 xe và pool scene; Editor preview chạy trong scene additive tạm, không ghi đè scene đang sửa. Console không có lỗi mới. Dừng Play và khôi phục JSON + .bak đúng SHA256 trước test.
+- Source dựng config/prefab: AgentScripts/BuildCarPooling.cs; hướng dẫn cập nhật Docs/POOLING.md. Chưa commit.

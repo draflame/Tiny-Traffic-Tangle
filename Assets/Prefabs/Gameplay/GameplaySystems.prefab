@@ -47,6 +47,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TTT.Presentation.QueueView
   config: {fileID: 11400000, guid: 031aa86af63ff744dbe577113a1ae51f, type: 2}
+  generator: {fileID: 737035016199680106}
   generatedRoot: {fileID: 0}
 --- !u!114 &6606123338037406592
 MonoBehaviour:
@@ -762,6 +763,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TTT.Level.BoardGenerator
   generateOnStart: 1
   generatedRoot: {fileID: 0}
+  poolService: {fileID: 8070354682471524569}
 --- !u!114 &5606708796817208310
 MonoBehaviour:
   m_ObjectHideFlags: 0

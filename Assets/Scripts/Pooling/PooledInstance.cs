@@ -9,6 +9,8 @@ namespace TTT.Pooling
     {
         public bool IsRented { get; private set; }
         public ulong LeaseVersion { get; private set; }
+        public bool IsPoolOwned => Owner != null;
+        public PoolLease CurrentLease => IsRented ? new PoolLease(this) : default;
         internal PrefabPool Owner { get; private set; }
         private IPoolable[] callbacks;
         private Vector3 restingScale;

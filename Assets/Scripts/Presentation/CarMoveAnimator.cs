@@ -13,6 +13,7 @@ namespace TTT.Presentation
         [Header("Dependencies"), SerializeField] private LevelSetup setup;
         private CarExhaustView activeExhaust;
         private CarMotionFeedback activeFeedback;
+        private int operationVersion;
         public bool IsConfigured => config != null;
         public float CurrentSpeed { get; private set; }
 
@@ -20,6 +21,8 @@ namespace TTT.Presentation
             bool playEffects = true, float timeMultiplier = 1f, bool alignBeforeMove = false, bool reverseFacing = false)
         {
             if (config == null) throw new System.InvalidOperationException("Car motion config is missing.");
+            var handle = new CarViewHandle(car); var version = ++operationVersion;
+            if (!handle.IsValid) yield break;
             car.TryGetComponent<CarExhaustView>(out var exhaust);
             car.TryGetComponent<CarMotionFeedback>(out var feedback);
             if (!playEffects) { exhaust = null; feedback = null; }
@@ -39,6 +42,7 @@ namespace TTT.Presentation
             {
                 for (var i = 1; i < path.Count; i++)
                 {
+                    if (!handle.IsValid || version != operationVersion) yield break;
                     var point = path[i];
                     if (alignBeforeMove)
                     {
@@ -48,16 +52,19 @@ namespace TTT.Presentation
                             var targetRotation = Quaternion.LookRotation(reverseFacing ? heading : -heading, up);
                             while (Quaternion.Angle(car.transform.rotation, targetRotation) > 0.05f)
                             {
+                                if (!handle.IsValid || version != operationVersion) yield break;
                                 CurrentSpeed = 0f;
                                 car.transform.rotation = Quaternion.RotateTowards(car.transform.rotation, targetRotation,
                                     config.TurnSpeed * Time.deltaTime * timeMultiplier);
                                 yield return null;
                             }
+                            if (!handle.IsValid || version != operationVersion) yield break;
                             car.transform.rotation = targetRotation;
                         }
                     }
                     while (Vector3.Distance(car.transform.position, point) > 0.001f)
                     {
+                        if (!handle.IsValid || version != operationVersion) yield break;
                         var deltaTime = Time.deltaTime * timeMultiplier;
                         var targetSpeed = CarSpeedProfile.TargetSpeed(config, path.TotalLength - travelled,
                             path.DistanceToNextCorner(i, travelled));
@@ -83,6 +90,7 @@ namespace TTT.Presentation
                         if (exhaust != null) exhaust.EmitMovement(previousPosition, car.transform.position);
                         yield return null;
                     }
+                    if (!handle.IsValid || version != operationVersion) yield break;
                     travelled += Vector3.Distance(car.transform.position, point);
                     car.transform.position = point;
                 }
@@ -90,26 +98,31 @@ namespace TTT.Presentation
                 if (exhaust != null) exhaust.EndDrive();
                 while (Quaternion.Angle(car.transform.rotation, finalRotation) > 0.05f)
                 {
+                    if (!handle.IsValid || version != operationVersion) yield break;
                     car.transform.rotation = Quaternion.RotateTowards(car.transform.rotation, finalRotation,
                         config.TurnSpeed * Time.deltaTime * timeMultiplier);
                     if (feedback != null) feedback.UpdateTurn(0f, 0f, Time.deltaTime, boardFrame, edgeZ);
                     yield return null;
                 }
+                if (!handle.IsValid || version != operationVersion) yield break;
                 car.transform.rotation = finalRotation;
                 if (feedback != null) yield return feedback.PlayArrival();
             }
             finally
             {
-                if (exhaust != null) exhaust.EndDrive();
-                if (feedback != null) feedback.Cancel();
-                if (activeExhaust == exhaust) activeExhaust = null;
-                if (activeFeedback == feedback) activeFeedback = null;
-                CurrentSpeed = 0f;
+                if (version == operationVersion)
+                {
+                    if (handle.IsValid) { if (exhaust != null) exhaust.EndDrive(); if (feedback != null) feedback.Cancel(); }
+                    if (activeExhaust == exhaust) activeExhaust = null;
+                    if (activeFeedback == feedback) activeFeedback = null;
+                    CurrentSpeed = 0f;
+                }
             }
         }
 
         public void ClearEffects()
         {
+            operationVersion++;
             if (activeExhaust != null) activeExhaust.Clear();
             if (activeFeedback != null) activeFeedback.Cancel();
             activeExhaust = null;

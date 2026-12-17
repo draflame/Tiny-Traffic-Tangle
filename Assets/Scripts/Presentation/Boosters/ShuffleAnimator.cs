@@ -25,8 +25,9 @@ namespace TTT.Presentation.Boosters
                 var car = controller.GetCarView(spawn.Cell);
                 if (car == null) throw new System.InvalidOperationException("Missing shuffle car view.");
                 var pose = new CarVisualPose(car.VisualRoot); poses.Add(pose);
+                var handle = new CarViewHandle(car);
                 tween.Insert(0f, pose.Target.DOScale(pose.Scale * 0.92f, half).SetEase(Ease.OutQuad));
-                tween.InsertCallback(half, () => car.SetColor(spawn.Color));
+                tween.InsertCallback(half, () => { if (handle.IsValid && controller.Session == plan.Source) car.SetColor(spawn.Color); });
                 tween.Insert(half, pose.Target.DOScale(pose.Scale, half).SetEase(Ease.OutQuad));
             }
             yield return tween.WaitForCompletion();

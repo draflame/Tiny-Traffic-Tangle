@@ -202,21 +202,23 @@ namespace TTT.Gameplay
             queueView.UnregisterCar(cell);
             if (!carViews.TryGetValue(cell, out var car)) return;
             carViews.Remove(cell);
-            if (car != null) { car.gameObject.SetActive(false); Destroy(car.gameObject); }
+            generator.ReturnCarView(car);
         }
 
         public void RebuildViewsFromSession()
         {
+            queueView.Clear();
+            moveAnimator.ClearEffects();
             generator.RebuildCarViews(State.Cars);
             queueView.Build(Queue.Capacity); carViews.Clear();
             foreach (var car in generator.GeneratedRoot.GetComponentsInChildren<CarView>()) carViews[car.Cell] = car;
-            var setup = Setup;
             for (var i = 0; i < Queue.Cars.Count; i++)
             {
                 var spawn = Queue.Cars[i];
-                var instance = Instantiate(setup.VisualConfig.CarPrefab);
-                var car = instance.GetComponent<CarView>(); car.Initialize(spawn); car.SetPathAvailable(true);
-                instance.transform.SetPositionAndRotation(queueView.GetSlotPosition(i), queueView.transform.rotation);
+                var parent = queueView.CarsRoot;
+                var car = generator.CreateCarView(spawn, parent, parent.InverseTransformPoint(queueView.GetSlotPosition(i)),
+                    Quaternion.Inverse(parent.rotation) * queueView.transform.rotation);
+                car.SetPathAvailable(true);
                 queueView.RegisterCar(car); carViews[car.Cell] = car;
             }
             RefreshCarAvailability();

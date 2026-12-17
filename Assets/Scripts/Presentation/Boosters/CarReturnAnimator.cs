@@ -18,8 +18,10 @@ namespace TTT.Presentation.Boosters
             var layout = controller.Layout;
             foreach (var record in plan.Returns)
             {
+                if (controller.Session != plan.Source) yield break;
                 var car = controller.GetCarView(record.Car.Cell);
                 if (car == null) throw new System.InvalidOperationException("Missing return car view.");
+                var handle = new CarViewHandle(car);
                 controller.QueueView.UnregisterCar(car.Cell);
                 if (car.TryGetComponent<CarExhaustView>(out var exhaust)) exhaust.Clear();
                 var points = new CarRouteBuilder().Build(layout.Geometry, generator.GeneratedRoot,
@@ -29,6 +31,7 @@ namespace TTT.Presentation.Boosters
                     generator.GeneratedRoot.rotation, playEffects: false,
                     timeMultiplier: config != null ? config.ReturnSpeedMultiplier : 1f,
                     alignBeforeMove: true, reverseFacing: true);
+                if (!handle.IsValid || controller.Session != plan.Source) yield break;
                 car.transform.SetParent(generator.GeneratedRoot.Find("Cars"), true);
                 car.SetColor(record.Car.Color);
             }

@@ -34,6 +34,7 @@ namespace TTT.Presentation.Boosters
             {
                 var car = controller.GetCarView(plan.AffectedCars[i].Cell);
                 if (car == null) throw new System.InvalidOperationException("Missing magnet car view.");
+                var handle = new CarViewHandle(car);
                 views.Add(car); controller.QueueView.UnregisterCar(car.Cell);
                 if (car.TryGetComponent<CarExhaustView>(out var exhaust)) exhaust.Clear();
                 var start = car.transform.position; var startRotation = car.transform.rotation;
@@ -42,7 +43,7 @@ namespace TTT.Presentation.Boosters
                 tween.Join(DOTween.To(() => progress, value =>
                 {
                     progress = value;
-                    if (car == null) return;
+                    if (!handle.IsValid || controller.Session != plan.Source) return;
                     car.transform.position = Vector3.Lerp(start, destination, value)
                         + setup.BoardRoot.up * (Mathf.Sin(value * Mathf.PI) * (config != null ? config.MagnetHeight : 1.2f));
                     car.transform.rotation = Quaternion.Slerp(startRotation, setup.BoardRoot.rotation, value);
@@ -50,10 +51,12 @@ namespace TTT.Presentation.Boosters
             }
             yield return tween.WaitForCompletion();
             flight = null;
+            if (controller.Session != plan.Source) yield break;
             consume = controller.QueueView.GetComponent<CarConsumeAnimator>();
             yield return consume.Consume(views);
             if (!consume.LastPlaybackCompleted) throw new System.InvalidOperationException("Magnet consume was interrupted.");
             consume = null;
+            if (controller.Session != plan.Source) yield break;
             foreach (var car in plan.AffectedCars) controller.DeleteCarView(car.Cell);
             yield return controller.QueueView.Arrange(controller.Queue.Cars);
         }

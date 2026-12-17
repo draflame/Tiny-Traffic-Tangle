@@ -32,6 +32,7 @@ namespace TTT.Presentation
         public void Initialize(CarSpawnData spawn)
         {
             cell = spawn.Cell;
+            pathAvailable = true;
             SetColor(spawn.Color);
         }
 
@@ -41,6 +42,20 @@ namespace TTT.Presentation
             if (bodyRenderers == null || bodyRenderers.Length == 0)
                 throw new System.InvalidOperationException("CarView requires body renderers.");
 
+            CacheOriginalMaterials();
+
+            for (var i = 0; i < bodyRenderers.Length; i++)
+            {
+                var renderer = bodyRenderers[i];
+                renderer.sharedMaterial = color.BodyMaterial != null ? color.BodyMaterial : originalMaterials[i];
+            }
+
+            colorDefinition = color;
+            ApplyTint();
+        }
+
+        public void CacheOriginalMaterials()
+        {
             if (originalMaterials == null)
             {
                 originalMaterials = new Material[bodyRenderers.Length];
@@ -52,14 +67,15 @@ namespace TTT.Presentation
                 }
             }
 
-            for (var i = 0; i < bodyRenderers.Length; i++)
-            {
-                var renderer = bodyRenderers[i];
-                renderer.sharedMaterial = color.BodyMaterial != null ? color.BodyMaterial : originalMaterials[i];
-            }
+        }
 
-            colorDefinition = color;
-            ApplyTint();
+        public void ResetForPool()
+        {
+            CacheOriginalMaterials();
+            cell = default; colorDefinition = null; pathAvailable = true;
+            for (var i = 0; i < bodyRenderers.Length; i++)
+                if (bodyRenderers[i] != null) { bodyRenderers[i].sharedMaterial = originalMaterials[i]; bodyRenderers[i].SetPropertyBlock(null); }
+            propertyBlock?.Clear();
         }
 
         public void SetPathAvailable(bool available)

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TTT.Data;
 using TTT.Presentation;
 using TTT.Validation;
+using TTT.Pooling;
 using UnityEngine;
 
 namespace TTT.Level
@@ -14,8 +15,11 @@ namespace TTT.Level
         [SerializeField] private bool generateOnStart = true;
         [SerializeField, HideInInspector] private Transform generatedRoot;
         private bool generatedInPlayMode;
+        [SerializeField] private PoolService poolService;
+        private CarViewScope carScope;
 
         public Transform GeneratedRoot => generatedRoot;
+        public int RentedCarCount => carScope?.ActiveCount ?? 0;
         public event Action BoardGenerated;
         public event Action BoardCleared;
 
@@ -36,26 +40,32 @@ namespace TTT.Level
             var errors = LevelDataValidator.Validate(level);
             errors.AddRange(BoardVisualConfigValidator.Validate(setup.VisualConfig));
             if (setup.BoardRoot == null) errors.Add("Board root is missing.");
+            if (Application.isPlaying && (setup.VisualConfig == null || poolService == null || !poolService.IsRegistered(setup.VisualConfig.CarPrefab)))
+                errors.Add("Car prefab must be registered in the board PoolService.");
             if (errors.Count > 0) throw new InvalidOperationException(string.Join("\n", errors));
 
             // Build before replacing the previous board so a failed generation keeps the preview.
-            var nextRoot = new GameObject("GeneratedBoard").transform;
+            var nextRoot = new GameObject("PendingBoard").transform;
             nextRoot.SetParent(setup.BoardRoot, false);
+            var nextCars = Application.isPlaying ? new CarViewScope(poolService) : null;
             try
             {
                 BuildTerrain(level, setup.VisualConfig, CreateGroup("Terrain", nextRoot));
                 BuildBorders(level, setup.VisualConfig, CreateGroup("Borders", nextRoot));
-                BuildCars(level, setup.VisualConfig, CreateGroup("Cars", nextRoot));
+                BuildCarViews(level.Cars, level, setup.VisualConfig, CreateGroup("Cars", nextRoot), nextCars);
             }
             catch
             {
-                Release(nextRoot.gameObject);
+                nextCars?.Dispose(); Release(nextRoot.gameObject);
                 throw;
             }
 
+            try { Clear(); }
+            catch { nextCars?.Dispose(); Release(nextRoot.gameObject); throw; }
             setup.SetLevel(level);
-            Clear();
+            nextRoot.name = "GeneratedBoard";
             generatedRoot = nextRoot;
+            carScope = nextCars;
             if (Application.isPlaying) generatedInPlayMode = true;
             BoardGenerated?.Invoke();
             EditorPreviewPersistence.Record(this);
@@ -69,10 +79,14 @@ namespace TTT.Level
                 var boardRoot = GetComponent<LevelSetup>().BoardRoot;
                 if (boardRoot != null) generatedRoot = boardRoot.Find("GeneratedBoard");
             }
-            if (generatedRoot == null) return;
-            Release(generatedRoot.gameObject);
-            generatedRoot = null;
-            BoardCleared?.Invoke();
+            if (generatedRoot == null && carScope == null) return;
+            try { BoardCleared?.Invoke(); } // Cancel all old animations before returning leases.
+            finally
+            {
+                carScope?.Dispose(); carScope = null;
+                if (generatedRoot != null) Release(generatedRoot.gameObject);
+                generatedRoot = null;
+            }
             EditorPreviewPersistence.Record(this);
         }
 
@@ -155,31 +169,49 @@ namespace TTT.Level
                 horizontal ? config.BorderWidth : config.CellSize.y + config.BorderWidth);
         }
 
-        private static void BuildCars(LevelData level, BoardVisualConfig config, Transform parent)
-        {
-            BuildCarViews(level.Cars, level, config, parent);
-        }
-
         public void RebuildCarViews(IEnumerable<CarSpawnData> cars)
         {
             var parent = generatedRoot.Find("Cars");
             var children = new List<Transform>();
             foreach (Transform child in parent) children.Add(child);
-            foreach (var child in children) Release(child.gameObject);
+            carScope?.Clear();
+            foreach (var child in children) if (child != null) ReturnCarView(child.GetComponent<CarView>());
             var setup = GetComponent<LevelSetup>();
-            BuildCarViews(cars, setup.Level, setup.VisualConfig, parent);
+            BuildCarViews(cars, setup.Level, setup.VisualConfig, parent, carScope);
         }
 
-        private static void BuildCarViews(IEnumerable<CarSpawnData> cars, LevelData level, BoardVisualConfig config, Transform parent)
+        private static void BuildCarViews(IEnumerable<CarSpawnData> cars, LevelData level, BoardVisualConfig config, Transform parent, CarViewScope scope)
         {
             foreach (var spawn in cars)
             {
-                var car = Instantiate(config.CarPrefab, parent, false);
-                car.name = $"Car_{spawn.Color.name}_{spawn.Cell.x}_{spawn.Cell.y}";
-                car.transform.localPosition = GetPosition(spawn.Cell, level, config);
-                car.GetComponent<CarView>().Initialize(spawn);
+                CreateCarView(scope, config.CarPrefab, spawn, parent, GetPosition(spawn.Cell, level, config), config.CarPrefab.transform.localRotation);
             }
         }
+
+        public CarView CreateCarView(CarSpawnData spawn, Transform parent, Vector3 localPosition, Quaternion localRotation)
+            => CreateCarView(carScope, GetComponent<LevelSetup>().VisualConfig.CarPrefab, spawn, parent, localPosition, localRotation);
+
+        private static CarView CreateCarView(CarViewScope scope, GameObject prefab, CarSpawnData spawn, Transform parent, Vector3 position, Quaternion rotation)
+        {
+            if (Application.isPlaying)
+            {
+                if (scope == null) throw new InvalidOperationException("No active car pool scope.");
+                return scope.Rent(prefab, spawn, parent, position, rotation);
+            }
+            var instance = Instantiate(prefab, parent, false);
+            instance.name = $"Car_{spawn.Color.name}_{spawn.Cell.x}_{spawn.Cell.y}";
+            instance.transform.SetLocalPositionAndRotation(position, rotation);
+            var car = instance.GetComponent<CarView>(); car.Initialize(spawn); return car;
+        }
+
+        public void ReturnCarView(CarView car)
+        {
+            if (car == null || (carScope != null && carScope.Return(car))) return;
+            if (car.TryGetComponent<PooledInstance>(out var instance) && instance.IsPoolOwned) return;
+            Release(car.gameObject); // Editor preview or an unpooled preview inherited on entering Play.
+        }
+
+        private void OnDestroy() { carScope?.Dispose(); carScope = null; }
 
         private static void Release(GameObject target)
         {

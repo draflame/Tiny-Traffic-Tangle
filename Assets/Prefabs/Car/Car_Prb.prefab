@@ -1153,6 +1153,8 @@ GameObject:
   - component: {fileID: 5338700190314978465}
   - component: {fileID: 6237840245574059495}
   - component: {fileID: 2810565187033140797}
+  - component: {fileID: 6586560353241531396}
+  - component: {fileID: 1900661310529099689}
   m_Layer: 0
   m_Name: Car_Prb
   m_TagString: Untagged
@@ -1256,6 +1258,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TTT.Presentation.CarMotionFeedback
   config: {fileID: 11400000, guid: cc8e67ac070aac940b670a41df8ad2e3, type: 2}
+--- !u!114 &6586560353241531396
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6520211739561413978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 627121a0d2e6fd34ca0dfadfd8649f9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Pooling.PooledInstance
+--- !u!114 &1900661310529099689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6520211739561413978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 152034408208d6b43948d1d21f05675c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Presentation.CarPoolLifecycle
 --- !u!1 &6569901444752209458
 GameObject:
   m_ObjectHideFlags: 0
