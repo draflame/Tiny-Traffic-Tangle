@@ -15,7 +15,6 @@ namespace TTT.Presentation
         private Material[] originalMaterials;
         private MaterialPropertyBlock propertyBlock;
         private bool pathAvailable = true;
-        private Color? feedbackTint;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private static readonly int GltfBaseColorId = Shader.PropertyToID("baseColorFactor");
@@ -63,18 +62,6 @@ namespace TTT.Presentation
             ApplyTint();
         }
 
-        public void SetFeedbackTint(Color tint)
-        {
-            feedbackTint = tint;
-            ApplyTint();
-        }
-
-        public void ClearFeedbackTint()
-        {
-            feedbackTint = null;
-            ApplyTint();
-        }
-
         public void SetPathAvailable(bool available)
         {
             pathAvailable = available;
@@ -84,7 +71,7 @@ namespace TTT.Presentation
         private void ApplyTint()
         {
             if (colorDefinition == null || bodyRenderers == null) return;
-            var tint = feedbackTint ?? (colorDefinition.BodyMaterial != null ? Color.white : colorDefinition.DisplayColor);
+            var tint = colorDefinition.BodyMaterial != null ? Color.white : colorDefinition.DisplayColor;
             var brightness = pathAvailable ? 1f : blockedBrightness;
             tint = new Color(tint.r * brightness, tint.g * brightness, tint.b * brightness, tint.a);
             propertyBlock ??= new MaterialPropertyBlock();

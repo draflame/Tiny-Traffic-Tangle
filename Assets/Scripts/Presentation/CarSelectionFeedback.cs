@@ -1,4 +1,5 @@
-using System.Collections;
+using DG.Tweening;
+using TTT.Data;
 using UnityEngine;
 
 namespace TTT.Presentation
@@ -6,48 +7,52 @@ namespace TTT.Presentation
     [DisallowMultipleComponent, RequireComponent(typeof(CarView))]
     public sealed class CarSelectionFeedback : MonoBehaviour
     {
-        [SerializeField, Min(0.01f)] private float duration = 0.3f;
-        [SerializeField, Min(0f)] private float shakeDistance = 0.06f;
-        private Coroutine routine;
-        private Vector3 restingPosition;
-        private CarView view;
+        [SerializeField] private CarSelectionFeedbackConfig config;
+        private Tween activeTween;
+        private CarVisualPose pose;
+        private bool hasPose;
+
+        public bool IsPlaying => activeTween != null && activeTween.IsActive();
 
         public void ShowBlocked()
         {
             ResetFeedback();
-            view = GetComponent<CarView>();
-            restingPosition = transform.localPosition;
-            routine = StartCoroutine(Shake());
+            if (!isActiveAndEnabled) return;
+            var visual = GetComponent<CarView>().VisualRoot;
+            if (config == null || visual == null) return;
+            pose = new CarVisualPose(visual);
+            hasPose = true;
+            var progress = 0f;
+            var tween = DOTween.To(() => progress, value =>
+            {
+                progress = value;
+                var offset = Mathf.Sin(value * Mathf.PI * 2f * config.Oscillations)
+                    * config.ShakeDistance * (1f - value);
+                if (pose.Target != null) pose.Target.localPosition = pose.Position + Vector3.right * offset;
+            }, 1f, config.Duration).SetEase(Ease.Linear).SetUpdate(config.IgnoreTimeScale)
+                .SetTarget(this).SetLink(gameObject, LinkBehaviour.KillOnDisable);
+            activeTween = tween;
+            tween.OnComplete(() =>
+            {
+                if (activeTween != tween) return;
+                activeTween = null;
+                Restore();
+            });
+            tween.OnKill(() => { if (activeTween == tween) ResetFeedback(); });
         }
 
         public void ResetFeedback()
         {
-            if (routine == null) return;
-            StopCoroutine(routine);
-            routine = null;
+            var tween = activeTween;
+            activeTween = null;
+            if (tween != null && tween.IsActive()) tween.Kill();
             Restore();
-        }
-
-        private IEnumerator Shake()
-        {
-            view.SetFeedbackTint(new Color(1f, 0.25f, 0.25f));
-            var elapsed = 0f;
-            while (elapsed < duration)
-            {
-                var t = elapsed / duration;
-                transform.localPosition = restingPosition + Vector3.right
-                    * (Mathf.Sin(t * Mathf.PI * 8f) * shakeDistance * (1f - t));
-                elapsed += Time.unscaledDeltaTime;
-                yield return null;
-            }
-            Restore();
-            routine = null;
         }
 
         private void Restore()
         {
-            transform.localPosition = restingPosition;
-            if (view != null) view.ClearFeedbackTint();
+            if (hasPose) pose.Restore();
+            hasPose = false;
         }
 
         private void OnDisable() => ResetFeedback();

@@ -121,8 +121,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e93ccd6efe47a3b469254678484f80e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TTT.Presentation.CarSelectionFeedback
-  duration: 0.3
-  shakeDistance: 0.06
+  config: {fileID: 11400000, guid: 991a3a45a7f57274ea8a253fc647e569, type: 2}
 --- !u!114 &5522561345815737607
 MonoBehaviour:
   m_ObjectHideFlags: 0
