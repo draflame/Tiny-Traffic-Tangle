@@ -53,7 +53,7 @@ namespace TTT.Gameplay.Boosters
             reason = null;
             if (!isActiveAndEnabled || board == null || board.Session == null || rules == null || Inventory == null
                 || actions == null || !actions.ContainsKey(type) || animations[type] == null) reason = "Booster chưa sẵn sàng.";
-            else if (board.RunState == BoardInteractionState.Resolving || board.RunState == BoardInteractionState.Won) reason = "Không dùng được lúc này.";
+            else if (board.InputLocked || board.RunState == BoardInteractionState.Resolving || board.RunState == BoardInteractionState.Won) reason = "Không dùng được lúc này.";
             else if (Inventory.GetCount(type) <= 0) reason = "Bạn đã hết booster này.";
             else return actions[type].CanUse(board.Session, out reason);
             return false;
@@ -68,7 +68,7 @@ namespace TTT.Gameplay.Boosters
                 { Message = reason; Notify(); return false; }
             }
             catch (Exception error) { Debug.LogWarning(error.Message, this); Message = "Không thể lập phương án booster."; Notify(); return false; }
-            if (!board.TryBeginBooster(plan.Source, plan.Revision)) return false;
+            if (!board.TryAuthorizePlayerAction() || !board.TryBeginBooster(plan.Source, plan.Revision)) return false;
             try
             {
                 if (!Inventory.TrySpend(type)) { board.CompleteBooster(plan.Source); return false; }

@@ -6326,6 +6326,111 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 287186655}
   m_Mesh: {fileID: -7227129179611170996, guid: 39b5377d07997924daa4957aab7eada3, type: 3}
+--- !u!1001 &289429431
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 21381540556938897, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_Name
+      value: LivesHUD
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1401539408065668538, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5389870537505405216, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: board
+      value: 
+      objectReference: {fileID: 2012166381}
+    - target: {fileID: 5389870537505405216, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
+      propertyPath: controller
+      value: 
+      objectReference: {fileID: 2012166392}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1aaa53a6510c50d419af482a600e2d84, type: 3}
 --- !u!114 &291935165
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25649,6 +25754,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TTT.Gameplay.Economy.EconomyHost
   config: {fileID: 11400000, guid: 268aae591aa37f549aac00e818cd9207, type: 2}
   boosterConfig: {fileID: 11400000, guid: c4c3d3c36c8de8948add45491d5c1340, type: 2}
+  livesConfig: {fileID: 11400000, guid: 77f011c420e79ec499f2fe57d2dd8d10, type: 2}
 --- !u!1 &1439962726
 GameObject:
   m_ObjectHideFlags: 0
@@ -30864,9 +30970,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3347776361733168049, guid: deab4947aee75d5448331ce37c6d6a22, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 7391523069360946840, guid: deab4947aee75d5448331ce37c6d6a22, type: 3}
       propertyPath: m_Name
       value: EconomyHUD
+      objectReference: {fileID: 0}
+    - target: {fileID: 8120957864118890206, guid: deab4947aee75d5448331ce37c6d6a22, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 8827042903393942761, guid: deab4947aee75d5448331ce37c6d6a22, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -34981,6 +35099,7 @@ GameObject:
   - component: {fileID: 2012166386}
   - component: {fileID: 2012166390}
   - component: {fileID: 2012166391}
+  - component: {fileID: 2012166392}
   m_Layer: 0
   m_Name: Level
   m_TagString: Untagged
@@ -35201,6 +35320,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TTT.Gameplay.Economy.ReviveController
   config: {fileID: 11400000, guid: d9e18f4f2cc59784ba2163fc934fdf47, type: 2}
+--- !u!114 &2012166392
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2012166376}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5fc45ac64cee294ca0c6c705d9c7edf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Gameplay.Lives.LivesGameController
 --- !u!1 &2015472422
 GameObject:
   m_ObjectHideFlags: 0
@@ -36852,3 +36983,4 @@ SceneRoots:
   - {fileID: 1417365768}
   - {fileID: 1903620371}
   - {fileID: 1708090534}
+  - {fileID: 289429431}

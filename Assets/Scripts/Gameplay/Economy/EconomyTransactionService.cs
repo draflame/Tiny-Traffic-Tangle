@@ -26,6 +26,7 @@ namespace TTT.Gameplay.Economy
             repository.Save(data);
         }
         public PlayerSaveData Snapshot() => data.Clone();
+        public LivesSaveData LivesSnapshot() => data.lives?.Clone();
         public int GetBoosterCount(BoosterType type) => data.boosters.FirstOrDefault(b => b.Type == type).Amount;
         public bool HasReward(string id) => Array.IndexOf(data.rewardedLevelIds, id) >= 0;
         public bool TryCommit(long expectedRevision, Func<PlayerSaveData, bool> prepare, out string reason,

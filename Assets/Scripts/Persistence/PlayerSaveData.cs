@@ -9,11 +9,12 @@ namespace TTT.Persistence
         public long revision;
         public int coins;
         public bool legacyBoostersImported;
+        public LivesSaveData lives;
         public BoosterAmount[] boosters = Array.Empty<BoosterAmount>();
         public string[] rewardedLevelIds = Array.Empty<string>();
         public string[] purchaseReceipts = Array.Empty<string>();
         public PlayerSaveData Clone() => new PlayerSaveData { schemaVersion = schemaVersion, revision = revision,
-            coins = coins, legacyBoostersImported = legacyBoostersImported, boosters = (BoosterAmount[])boosters.Clone(),
+            coins = coins, legacyBoostersImported = legacyBoostersImported, lives = lives?.Clone(), boosters = (BoosterAmount[])boosters.Clone(),
             rewardedLevelIds = (string[])rewardedLevelIds.Clone(), purchaseReceipts = (string[])purchaseReceipts.Clone() };
     }
 }

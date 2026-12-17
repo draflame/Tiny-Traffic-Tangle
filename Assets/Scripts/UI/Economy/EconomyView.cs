@@ -49,7 +49,7 @@ namespace TTT.UI.Economy
         }
         public void OpenShop()
         {
-            if (board.RunState == BoardInteractionState.Resolving || board.RunState == BoardInteractionState.Won) return;
+            if (board.InputLocked || board.RunState == BoardInteractionState.Resolving || board.RunState == BoardInteractionState.Won) return;
             purchaseRequest = Guid.NewGuid().ToString("N"); messageText.text = ""; shopRoot.SetActive(true); Refresh();
         }
         public void CloseShop() => shopRoot.SetActive(false);
@@ -70,7 +70,7 @@ namespace TTT.UI.Economy
         {
             if (transactions == null || board == null) return;
             var phase = board.RunState;
-            openShopButton.interactable = phase != BoardInteractionState.Resolving && phase != BoardInteractionState.Won;
+            openShopButton.interactable = !board.InputLocked && phase != BoardInteractionState.Resolving && phase != BoardInteractionState.Won;
             if (!openShopButton.interactable && shopRoot.activeSelf) CloseShop();
             lostActions.SetActive(phase == BoardInteractionState.Lost);
             wonActions.SetActive(phase == BoardInteractionState.Won);

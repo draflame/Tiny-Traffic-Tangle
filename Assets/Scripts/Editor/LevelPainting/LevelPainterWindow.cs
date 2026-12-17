@@ -111,7 +111,15 @@ namespace TTT.Editor.LevelPainting
             rootVisualElement.Add(heading);
 
             var sourceRow = Row(rootVisualElement);
-            assetField = new ObjectField("LevelData") { objectType = typeof(LevelData), allowSceneObjects = false, value = source };
+            assetField = new ObjectField("LevelData")
+            {
+                objectType = typeof(LevelData), allowSceneObjects = false, value = source, name = "level-data"
+            };
+            assetField.RegisterValueChangedCallback(evt =>
+            {
+                LoadLevel(evt.newValue as LevelData);
+                assetField.SetValueWithoutNotify(source);
+            });
             assetField.style.flexGrow = 1;
             sourceRow.Add(assetField);
             sourceRow.Add(new Button(() => LoadLevel(assetField.value as LevelData)) { text = "Open" });

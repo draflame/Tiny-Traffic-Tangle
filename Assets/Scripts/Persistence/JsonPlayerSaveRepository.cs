@@ -20,7 +20,7 @@ namespace TTT.Persistence
                 try
                 {
                     data = JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(path));
-                    if (data != null && data.schemaVersion > 1) throw new NotSupportedException("This save belongs to a newer game version.");
+                    if (data != null && data.schemaVersion > PlayerSaveValidation.CurrentVersion) throw new NotSupportedException("This save belongs to a newer game version.");
                     PlayerSaveValidation.Validate(data);
                 }
                 catch (NotSupportedException) { throw; }

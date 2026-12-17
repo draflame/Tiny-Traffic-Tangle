@@ -77,7 +77,7 @@ public static class EconomyChecks
             var snapshot=economy.Snapshot();snapshot.coins=77;json.Save(snapshot);snapshot.coins=66;json.Save(snapshot);
             Require(json.Load().coins==66&&File.Exists(path+".bak"),"JSON save/backup failed.");checks++;
             File.WriteAllText(path,"broken");Require(json.Load().coins==77&&new JsonPlayerSaveRepository(path).Load().coins==77,"Backup did not recover corrupt main save.");checks++;
-            var future=json.Load();future.schemaVersion=2;File.WriteAllText(path,JsonUtility.ToJson(future));var rejected=false;
+            var future=json.Load();future.schemaVersion=PlayerSaveValidation.CurrentVersion+1;File.WriteAllText(path,JsonUtility.ToJson(future));var rejected=false;
             try{json.Load();}catch(NotSupportedException){rejected=true;}Require(rejected,"Future save silently downgraded.");checks++;
             File.WriteAllText(path,"{}");File.WriteAllText(path+".bak","{}");rejected=false;
             try{json.Load();}catch(InvalidDataException){rejected=true;}Require(rejected&&File.ReadAllText(path)=="{}","Corrupt saves were silently reset/overwritten.");checks++;

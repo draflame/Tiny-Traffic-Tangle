@@ -72,3 +72,28 @@ Tài liệu này ghi nhận phần booster của phiên làm việc này; các l
 - Kiểm tra thêm cửa sổ debug: 4 nhóm Edit Mode và 5 nhóm Play Mode, cả Coins và booster dùng chung JSON, không sửa legacy keys.
 - Sửa ID trùng trên Level_2/Level_3 thành level_2/level_3; thêm chặn lưu LevelId trùng trong Painter. Bốn nhóm kiểm tra identity đạt.
 - Chưa thêm Lives, Ads, IAP hoặc nhiệm vụ. Chưa build/kiểm tra thiết bị; chưa commit.
+
+## 2026-12-17 — Lives
+
+- Theo lựa chọn người dùng: trừ mạng khi bỏ/chơi lại một lượt đã có thao tác hợp lệ và chưa thắng; Revive giữ lượt đó.
+- Thêm LivesConfig riêng: tối đa 5, hồi 1 mỗi 30 phút, hồi đầy 200 Coins; tách clock/service/controller/save/view/Editor tool riêng file.
+- Lưu schema v2 trong file JSON chung; migrate v1 cấp 5 mạng một lần và giữ nguyên Coins/booster/claims.
+- Hồi offline bằng UTC, giữ phần thời gian dư, không tích lũy khi đầy; lưu dấu lượt/pause để khôi phục lượt bị ngắt đúng một lần.
+- Thêm HUD/popup refill, khóa input cả UI và API khi hết mạng, ghi trạng thái bắt đầu trước khi nhận hành động.
+- Thêm `TTT/Lives/Debug` để chỉnh count và giả lập hồi mạng không sửa giờ máy.
+- Kiểm tra: 23 nhóm logic Lives; 16 nhóm Play Mode; 5 nhóm debug mỗi Edit/Play; thoát/mở lại không trừ lặp; 20 nhóm economy hồi quy.
+- Đã xem ảnh HUD/popup/debug. Khôi phục dữ liệu test về 5 Lives, giữ nguyên 200 Coins và số booster ban đầu. Chưa commit/build APK.
+
+## 2026-12-17 — Bộ nút UI bổ sung
+
+- Dùng built-in imagegen tạo riêng 6 PNG nền trong suốt: Home, Revive, Lives, Shop, Pause, Restart.
+- Lưu vào Assets/Textures; hình gốc và alpha giữ nguyên, cắt vùng Sprite qua metadata Unity.
+- Prompt và cấu hình import ghi tại ArtSource/UI/ADDITIONAL_BUTTONS.md.
+- Tái sử dụng atlas có sẵn cho Settings/Play/Resume/âm thanh; chưa thay UI hoặc thêm chức năng Settings/Menu.
+
+## 2026-12-17 — Bộ asset panel
+
+- Dùng built-in imagegen tạo khung panel Settings, Win, Lose và Base đồng bộ style UI hiện có.
+- Sửa bản sinh có lỗ alpha giữa panel bằng imagegen; giữ riêng các bản nháp ngoài repo.
+- Lưu PNG tại Assets/Textures, import Sprite riêng tên, Base có border 9-slice; không chỉnh pixel bằng script.
+- Ghi prompt và hướng dẫn Image Simple/Sliced tại ArtSource/UI/PANELS.md; chưa thay scene/prefab hoặc nối logic popup.

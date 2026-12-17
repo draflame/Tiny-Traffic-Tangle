@@ -1,7 +1,8 @@
 # Economy V1
 
 The gameplay scene has a Coins HUD, a booster shop, first-clear rewards and a paid Revive.
-Lives, quests, Ads and IAP are deferred. Each production class, enum and struct lives in its own script.
+Lives are described in [LIVES.md](LIVES.md); quests, Ads and IAP are deferred.
+Each production class, enum and struct lives in its own script.
 
 ## Configuration
 
@@ -47,8 +48,9 @@ state, and resetting during animation cancels its old callbacks.
 ## Persistence and migration
 
 `Application.persistentDataPath/player-save-v1.json` stores schema version, revision, Coins, booster counts,
-rewarded LevelIds and purchase receipts in one snapshot. Writes use a temporary file and replace the main file,
-retaining `.bak`. A corrupt/missing main save can recover from a valid backup. Unsupported newer versions and
+rewarded LevelIds and purchase receipts in one snapshot. The version 2 schema also includes Lives and
+attempt/recovery timestamps; the filename is retained for compatibility. Writes use a temporary file and
+replace the main file, retaining `.bak`. A corrupt/missing main save can recover from a valid backup. Unsupported newer versions and
 two corrupt files are reported without granting a fresh starting pack or overwriting the bad files.
 
 On first creation only, current `ttt.boosters.*` PlayerPrefs values are imported, including zeros.

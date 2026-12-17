@@ -27,6 +27,20 @@ namespace TTT.Gameplay
         public event Action<BoardInteractionState> RunStateChanged;
         public event Action StateChanged;
         public event Action SessionReset;
+        public event Func<bool> PlayerActionRequested;
+        public bool InputLocked { get; private set; }
+        public void SetInputLocked(bool locked)
+        {
+            if (InputLocked == locked) return;
+            InputLocked = locked; if (locked) ClearSelection(); StateChanged?.Invoke();
+        }
+        public bool TryAuthorizePlayerAction()
+        {
+            if (InputLocked) return false;
+            if (PlayerActionRequested != null) foreach (Func<bool> guard in PlayerActionRequested.GetInvocationList())
+                if (!guard()) return false;
+            return !InputLocked;
+        }
         public CarView SelectedCar { get; private set; }
         public CarSelectionStatus SelectionStatus { get; private set; }
         public IReadOnlyList<Vector2Int> SelectedPath => selectedPath;
@@ -86,7 +100,7 @@ namespace TTT.Gameplay
 
         public void SelectCar(CarView car)
         {
-            if (RunState != BoardInteractionState.Ready) return;
+            if (InputLocked || RunState != BoardInteractionState.Ready) return;
             var layout = GetComponent<BoardLayoutController>();
             if (queueView != null && (!queueView.IsConfigured || !GetComponent<CarMoveAnimator>().IsConfigured
                 || layout == null || !layout.IsConfigured))
@@ -105,6 +119,8 @@ namespace TTT.Gameplay
                 selectedPath = path.AsReadOnly();
                 if (queueView != null)
                 {
+                    var source = Session;
+                    if (!TryAuthorizePlayerAction() || Session != source) return;
                     if (Session.TryMove(car.Cell, path, out var result))
                     {
                         car.SetPathAvailable(true);
@@ -158,7 +174,7 @@ namespace TTT.Gameplay
 
         public bool TryBeginBooster(GameSession source, int revision)
         {
-            if (Session != source || source.Revision != revision
+            if (InputLocked || Session != source || source.Revision != revision
                 || (RunState != BoardInteractionState.Ready && RunState != BoardInteractionState.Lost)) return false;
             ClearSelection(); SetRunState(BoardInteractionState.Resolving); return true;
         }
