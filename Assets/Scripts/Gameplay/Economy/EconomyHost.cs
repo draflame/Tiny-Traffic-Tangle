@@ -16,6 +16,7 @@ namespace TTT.Gameplay.Economy
         public EconomyTransactionService Transactions { get; private set; }
         public WalletService Wallet { get; private set; }
         public LivesService Lives { get; private set; }
+        public TTT.Level.LevelProgressService Progress { get; private set; }
         public string LivesError { get; private set; }
         private double nextLivesTick;
         private void Awake()
@@ -25,6 +26,7 @@ namespace TTT.Gameplay.Economy
             if (config == null || boosterConfig == null) throw new System.InvalidOperationException("Economy configs are missing.");
             Transactions = new EconomyTransactionService(new JsonPlayerSaveRepository(), config.StartingCoins, boosterConfig);
             Wallet = new WalletService(Transactions);
+            Progress = new TTT.Level.LevelProgressService(Transactions);
             Lives = new LivesService(Transactions, livesConfig, new SystemUtcClock());
             if (!Lives.EnsureInitialized(out var reason) || !Lives.RecoverAbandonedAttempt(out reason) || !Lives.Synchronize(out reason))
                 throw new System.InvalidOperationException(reason);

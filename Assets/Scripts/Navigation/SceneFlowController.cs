@@ -16,22 +16,37 @@ namespace TTT.Navigation
         [SerializeField] private GameplayPauseController pause;
         public bool IsLoading { get; private set; }
         public string Message { get; private set; } = "";
+        public TTT.Data.LevelCatalog Catalog => config != null ? config.Catalog : null;
         public event Action Changed;
+        public bool TryPlayProgress()
+        {
+            var progress = EconomyHost.Instance?.Progress;
+            if (progress == null) return Fail("Level progress is unavailable.");
+            if (!progress.TryGetPlayLevel(config != null ? config.Catalog : null, out var index, out _, out var reason)) return Fail(reason);
+            return TryPlay(index);
+        }
         public bool TryPlay(int index)
         {
             if (EconomyHost.Instance?.Lives == null || EconomyHost.Instance.Lives.Current <= 0) return Fail("No lives. Refill or wait for recovery.");
             if (config == null || config.Catalog == null || !config.Catalog.TryGetLevel(index, out _)) return Fail("This level is unavailable.");
             if (!CanLoad(config.GameplayScene)) return false;
+            if (!TryCloseAttempt()) return false;
+            pause?.Resume();
             LevelLaunchRequest.Set(index); Begin(config.GameplayScene); return true;
         }
         public bool TryHome()
         {
             if (config == null || !CanLoad(config.MenuScene)) return false;
+            if (!TryCloseAttempt()) return false;
+            pause?.Resume(); Begin(config.MenuScene); return true;
+        }
+        private bool TryCloseAttempt()
+        {
             var board = attempt != null ? attempt.Board : null;
             if (board != null && board.RunState == BoardInteractionState.Resolving) return Fail("Please wait for the cars.");
             if (board != null && board.RunState == BoardInteractionState.Won && reward != null && !reward.RewardSettled) return Fail("Save your level reward before leaving.");
             if (attempt != null && !attempt.TryLeave(out var reason)) return Fail(reason);
-            pause?.Resume(); Begin(config.MenuScene); return true;
+            return true;
         }
         private bool CanLoad(string scene)
         {

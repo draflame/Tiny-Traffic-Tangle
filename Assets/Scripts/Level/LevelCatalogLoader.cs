@@ -11,6 +11,7 @@ namespace TTT.Level
         [SerializeField] private LevelCatalog catalog;
         [SerializeField, Min(0)] private int startingLevelIndex;
         [SerializeField] private bool loadOnStart = true;
+        [SerializeField] private bool useSavedProgressOnStart = true;
         [Header("Dependencies"), SerializeField] private BoardGenerator generator;
         private int currentLevelIndex = -1;
         private bool loading;
@@ -25,7 +26,12 @@ namespace TTT.Level
 
         private void Awake()
         {
-            if (Application.isPlaying && loadOnStart) LoadLevel(TTT.Navigation.LevelLaunchRequest.Consume(startingLevelIndex));
+            if (!Application.isPlaying || !loadOnStart) return;
+            var fallback = startingLevelIndex;
+            var progress = TTT.Gameplay.Economy.EconomyHost.Instance?.Progress;
+            if (useSavedProgressOnStart && progress != null
+                && progress.TryGetPlayLevel(catalog, out var next, out _, out _)) fallback = next;
+            LoadLevel(TTT.Navigation.LevelLaunchRequest.Consume(fallback));
         }
 
         public bool TryLoadLevel(int index, out string error)
@@ -54,7 +60,6 @@ namespace TTT.Level
             {
                 generator.Generate(level);
                 currentLevelIndex = index;
-                if (Application.isPlaying) TTT.Persistence.LevelProgressStore.Save(index);
                 NotifyLevelLoaded();
                 return true;
             }

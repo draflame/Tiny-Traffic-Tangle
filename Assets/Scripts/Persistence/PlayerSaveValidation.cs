@@ -24,6 +24,10 @@ namespace TTT.Persistence
                 || data.rewardedLevelIds == null || data.purchaseReceipts == null
                 || data.rewardedLevelIds.Any(string.IsNullOrWhiteSpace) || data.purchaseReceipts.Any(string.IsNullOrWhiteSpace))
                 throw new InvalidDataException("Invalid player save data.");
+            if (data.levelProgressInitialized && (data.completedLevelIds == null
+                || data.completedLevelIds.Any(string.IsNullOrWhiteSpace)
+                || data.completedLevelIds.Distinct(StringComparer.Ordinal).Count() != data.completedLevelIds.Length))
+                throw new InvalidDataException("Invalid level completion data.");
         }
     }
 }

@@ -19,9 +19,23 @@ namespace TTT.Gameplay.Economy
         {
             this.repository = repository;
             data = repository.Load();
-            if (data != null) { PlayerSaveValidation.Validate(data); return; }
+            if (data != null)
+            {
+                PlayerSaveValidation.Validate(data);
+                if (!data.levelProgressInitialized)
+                {
+                    var upgraded = data.Clone();
+                    upgraded.completedLevelIds = upgraded.rewardedLevelIds.Distinct(StringComparer.Ordinal).ToArray();
+                    upgraded.levelProgressInitialized = true;
+                    upgraded.revision = checked(upgraded.revision + 1);
+                    PlayerSaveValidation.Validate(upgraded);
+                    repository.Save(upgraded);
+                    data = upgraded;
+                }
+                return;
+            }
             var amounts = (legacy ?? new PlayerPrefsBoosterStore()).Read(defaults);
-            data = new PlayerSaveData { coins = Math.Max(0, startingCoins), legacyBoostersImported = true,
+            data = new PlayerSaveData { coins = Math.Max(0, startingCoins), legacyBoostersImported = true, levelProgressInitialized = true,
                 boosters = amounts.Select(p => new BoosterAmount(p.Key, p.Value)).ToArray() };
             repository.Save(data);
         }

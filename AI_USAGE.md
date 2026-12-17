@@ -148,3 +148,13 @@ Tài liệu này ghi nhận phần booster của phiên làm việc này; các l
 
 - NavigationRow dùng SetActive(false) thay vì hiển thị nút bị disable; HorizontalLayoutGroup tự căn giữa các nút còn lại.
 - Giữ guard cho Next/Replay/Home và bỏ focus khỏi nút vừa ẩn; cập nhật kiểm tra/tài liệu theo trạng thái active.
+
+## 2026-12-18 — Lưu tiến trình level và công cụ debug
+
+- Yêu cầu: lưu màn hoàn thành, chọn cách lưu ID/index, load Gameplay theo tiến trình và tool debug/reset.
+- Thêm completedLevelIds vào JSON save hiện tại, tách khỏi rewardedLevelIds; migrate save cũ một lần từ các ID từng nhận thưởng. Không suy diễn hoàn thành từ PlayerPrefs LastLevel cũ.
+- LevelProgressService xác định màn đầu tiên chưa hoàn thành theo catalog; thêm/đổi thứ tự màn vẫn giữ tiến trình theo ID. EconomyHost cung cấp service; thắng ghi hoàn thành và thưởng Coins trong cùng transaction, giữ guard retry khi save lỗi.
+- Menu Play load theo tiến trình, hết màn hiện thông báo và replay màn cuối. Gameplay mở trực tiếp có tùy chọn Use Saved Progress On Start. SceneFlow giữ quy tắc Lives khi chuyển màn.
+- Thêm cửa sổ UI Toolkit TTT/Levels/Progress Debug: chọn catalog/màn, đánh dấu hoàn thành/chưa hoàn thành, reset và mở màn trong Play Mode. Reset giữ Coins, Lives, booster và reward claims. Tách class/file, bổ sung Docs/LEVEL_PROGRESSION.md.
+- Kiểm tra: 28 progression + 20 Economy + 23 Lives + 16 runtime scene checks đạt; xem capture cửa sổ editor. Compile thành công, không lỗi runtime mới. Đã sửa lỗi thiếu namespace trong lần compile đầu.
+- Runtime test dùng fixture tạm; đóng debug window, dừng Play Mode rồi khôi phục JSON và .bak đúng hash trước test; không lưu/ghi đè scene đang sửa. Cập nhật restore trong các runtime test cũ để giữ cả completion flags. Chưa commit.
