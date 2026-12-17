@@ -58,6 +58,7 @@ namespace TTT.Gameplay
         private void ClearBoard()
         {
             StopAllCoroutines();
+            GetComponent<CarMoveAnimator>().ClearEffects();
             ClearSelection();
             if (queueView != null) queueView.Clear();
             State = null;
