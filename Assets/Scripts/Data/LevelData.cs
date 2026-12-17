@@ -8,6 +8,7 @@ namespace TTT.Data
     public sealed class LevelData : ScriptableObject
     {
         [SerializeField] private string levelId;
+        [SerializeField] private LevelDifficulty difficulty = LevelDifficulty.Normal;
         [SerializeField, Min(1)] private int width = 5;
         [SerializeField, Min(1)] private int height = 5;
         [Tooltip("Row-major order. Index = x + y * width. Origin is bottom-left.")]
@@ -17,6 +18,7 @@ namespace TTT.Data
         [SerializeField] private Vector2Int[] exitCells = Array.Empty<Vector2Int>();
 
         public string LevelId => levelId;
+        public LevelDifficulty Difficulty => difficulty;
         public int Width => width;
         public int Height => height;
         public IReadOnlyList<CarSpawnData> Cars => Array.AsReadOnly(cars ?? Array.Empty<CarSpawnData>());

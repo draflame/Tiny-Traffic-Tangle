@@ -42,3 +42,11 @@ Tài liệu này ghi nhận phần booster của phiên làm việc này; các l
 - Sửa ca pointer selection giữ scale hover sau khi nhả/thoát chuột, kiểm tra lại toàn bộ đạt.
 - Kiểm tra ảnh dọc và khôi phục kích thước Game view, level, inventory, time scale sau test.
 - Hướng dẫn tại `Docs/UI_FEEDBACK.md`; không tự commit.
+
+## 2026-12-17 — Độ khó của level
+
+- Thêm enum `LevelDifficulty` riêng: Normal = 0, Hard = 1, SuperHard = 2.
+- Thêm field/property vào LevelData, truyền qua LevelDraft và dropdown Difficulty trong Level Painter.
+- Hỗ trợ lưu, Save As, mở lại, đổi màn, New, dirty tracking và Undo/Redo; chuẩn hóa snapshot draft cũ thiếu field mới.
+- Đạt tám nhóm kiểm tra qua Unity Editor với asset tạm; cả bốn màn cũ đọc Normal và không bị sửa dữ liệu.
+- Chưa nối phần thưởng Coins; độ khó do designer chọn, solver vẫn chỉ kiểm tra lời giải.

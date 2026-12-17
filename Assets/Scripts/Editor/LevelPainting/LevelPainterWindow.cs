@@ -25,6 +25,7 @@ namespace TTT.Editor.LevelPainting
         private LevelSolvabilityResult checkedResult;
         private ObjectField assetField;
         private TextField idField;
+        private EnumField difficultyField;
         private IntegerField widthField;
         private IntegerField heightField;
         private EnumField brushField;
@@ -70,7 +71,7 @@ namespace TTT.Editor.LevelPainting
         {
             if (draft == null) draft = NewDraft();
             if (string.IsNullOrEmpty(savedDraft)) savedDraft = EditorJsonUtility.ToJson(draft);
-            if (savedDraft.Contains("\"queueCapacity\""))
+            if (savedDraft.Contains("\"queueCapacity\"") || !savedDraft.Contains("\"difficulty\""))
             {
                 var baseline = NewDraft();
                 EditorJsonUtility.FromJsonOverwrite(savedDraft, baseline);
@@ -160,13 +161,17 @@ namespace TTT.Editor.LevelPainting
             sidebar.style.marginRight = 12f;
             content.Add(sidebar);
             idField = new TextField("Level ID") { isDelayed = true };
+            difficultyField = new EnumField("Difficulty", draft.Difficulty) { name = "level-difficulty" };
+            difficultyField.tooltip = "Designer-assigned difficulty tier. The solution checker does not assign this automatically.";
             widthField = new IntegerField("Width") { isDelayed = true };
             heightField = new IntegerField("Height") { isDelayed = true };
             sidebar.Add(idField);
+            sidebar.Add(difficultyField);
             sidebar.Add(widthField);
             sidebar.Add(heightField);
             sidebar.Add(new Button(ResizeGrid) { text = "Apply grid size" });
             idField.RegisterValueChangedCallback(_ => ChangeMetadata());
+            difficultyField.RegisterValueChangedCallback(_ => ChangeMetadata());
             brushField = new EnumField("Brush", brush);
             brushField.style.marginTop = 14f;
             brushField.RegisterValueChangedCallback(evt => brush = (LevelPaintBrush)evt.newValue);
@@ -273,6 +278,7 @@ namespace TTT.Editor.LevelPainting
         {
             Undo.RegisterCompleteObjectUndo(draft, "Edit Level Settings");
             draft.SetMetadata(idField.value);
+            draft.SetDifficulty((LevelDifficulty)difficultyField.value);
             RefreshDirty();
             ValidateDraft();
         }
@@ -307,6 +313,7 @@ namespace TTT.Editor.LevelPainting
         {
             if (idField == null) return;
             idField.SetValueWithoutNotify(draft.LevelId);
+            difficultyField.SetValueWithoutNotify(draft.Difficulty);
             widthField.SetValueWithoutNotify(draft.Width);
             heightField.SetValueWithoutNotify(draft.Height);
             assetField.SetValueWithoutNotify(source);

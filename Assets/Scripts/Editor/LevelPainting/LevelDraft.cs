@@ -8,6 +8,7 @@ namespace TTT.Editor.LevelPainting
     public sealed class LevelDraft : ScriptableObject
     {
         [SerializeField] private string levelId = "level-new";
+        [SerializeField] private LevelDifficulty difficulty = LevelDifficulty.Normal;
         [SerializeField] private int width = 7;
         [SerializeField] private int height = 7;
         [SerializeField] private CellType[] terrain = new CellType[49];
@@ -15,6 +16,7 @@ namespace TTT.Editor.LevelPainting
         [SerializeField] private bool[] exits = new bool[49];
 
         public string LevelId => levelId;
+        public LevelDifficulty Difficulty => difficulty;
         public int Width => width;
         public int Height => height;
         public CellType GetTerrain(Vector2Int cell) => terrain[Index(cell)];
@@ -33,6 +35,12 @@ namespace TTT.Editor.LevelPainting
             levelId = id;
         }
 
+        public void SetDifficulty(LevelDifficulty value)
+        {
+            if (!Enum.IsDefined(typeof(LevelDifficulty), value)) throw new ArgumentOutOfRangeException(nameof(value));
+            difficulty = value;
+        }
+
         public void Load(LevelData level)
         {
             if (level == null) throw new ArgumentNullException(nameof(level));
@@ -41,6 +49,7 @@ namespace TTT.Editor.LevelPainting
             width = level.Width;
             height = level.Height;
             levelId = level.LevelId;
+            difficulty = level.Difficulty;
             terrain = new CellType[width * height];
             colors = new CarColorDefinition[terrain.Length];
             exits = new bool[terrain.Length];
@@ -153,6 +162,7 @@ namespace TTT.Editor.LevelPainting
             level.SetLayout(width, height, terrain, cars.ToArray(), exitCells.ToArray());
             var serialized = new UnityEditor.SerializedObject(level);
             serialized.FindProperty("levelId").stringValue = levelId;
+            serialized.FindProperty("difficulty").intValue = (int)difficulty;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
     }
