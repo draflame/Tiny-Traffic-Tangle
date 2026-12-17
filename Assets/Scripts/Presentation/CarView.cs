@@ -7,6 +7,7 @@ namespace TTT.Presentation
     public sealed class CarView : MonoBehaviour
     {
         [SerializeField] private Renderer[] bodyRenderers;
+        [SerializeField] private Transform visualRoot;
         [SerializeField] private Vector2Int cell;
         [SerializeField] private CarColorDefinition colorDefinition;
         [SerializeField, Range(0f, 1f)] private float blockedBrightness = 0.55f;
@@ -22,6 +23,7 @@ namespace TTT.Presentation
         public Vector2Int Cell => cell;
         public CarColorDefinition ColorDefinition => colorDefinition;
         public bool IsPathAvailable => pathAvailable;
+        public Transform VisualRoot => visualRoot;
 
         private void OnEnable()
         {

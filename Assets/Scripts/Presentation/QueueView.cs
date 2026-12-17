@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace TTT.Presentation
 {
-    [DisallowMultipleComponent]
+    [DisallowMultipleComponent, RequireComponent(typeof(QueueAnimator), typeof(CarConsumeAnimator))]
     public sealed class QueueView : MonoBehaviour
     {
         [SerializeField] private QueueVisualConfig config;
@@ -15,7 +15,9 @@ namespace TTT.Presentation
         private int capacity;
 
         public int VisibleCarCount => cars.Count;
-        public bool IsConfigured => config != null && config.SlotPrefab != null;
+        public bool IsConfigured => config != null && config.SlotPrefab != null
+            && TryGetComponent<QueueAnimator>(out var arrange) && arrange.IsConfigured
+            && TryGetComponent<CarConsumeAnimator>(out var consume) && consume.IsConfigured;
         public GameObject SlotPrefab => config != null ? config.SlotPrefab : null;
         public float SlotSpacing => config != null ? config.SlotSpacing : 0f;
 
@@ -39,6 +41,7 @@ namespace TTT.Presentation
 
         public void Clear()
         {
+            CancelAnimations();
             cars.Clear();
             carsRoot = null;
             if (generatedRoot != null) Release(generatedRoot.gameObject);
@@ -61,54 +64,42 @@ namespace TTT.Presentation
         public IEnumerator Arrange(IReadOnlyList<CarSpawnData> order)
         {
             var moving = new List<CarView>();
-            var starts = new List<Vector3>();
             var targets = new List<Vector3>();
             for (var i = 0; i < order.Count; i++)
             {
                 if (!cars.TryGetValue(order[i].Cell, out var car)) continue;
                 moving.Add(car);
-                starts.Add(car.transform.position);
                 targets.Add(GetSlotPosition(i));
             }
-            var elapsed = 0f;
-            var duration = Mathf.Max(0.01f, config.ArrangeDuration);
-            while (elapsed < duration)
-            {
-                var t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
-                for (var i = 0; i < moving.Count; i++)
-                    moving[i].transform.position = Vector3.Lerp(starts[i], targets[i], t);
-                elapsed += Time.deltaTime;
-                yield return null;
-            }
-            for (var i = 0; i < moving.Count; i++) moving[i].transform.position = targets[i];
+            yield return GetComponent<QueueAnimator>().Arrange(moving, targets);
         }
 
         public IEnumerator RemoveMatched(IReadOnlyList<CarSpawnData> matched)
         {
             if (matched.Count == 0) yield break;
             var matchedViews = new List<CarView>();
-            var scales = new List<Vector3>();
             foreach (var entry in matched)
             {
                 var car = cars[entry.Cell];
                 matchedViews.Add(car);
-                scales.Add(car.transform.localScale);
             }
-            var elapsed = 0f;
-            var duration = Mathf.Max(0.01f, config.MatchDuration);
-            while (elapsed < duration)
-            {
-                var scale = 1f - Mathf.SmoothStep(0f, 1f, elapsed / duration);
-                for (var i = 0; i < matchedViews.Count; i++) matchedViews[i].transform.localScale = scales[i] * scale;
-                elapsed += Time.deltaTime;
-                yield return null;
-            }
+            var animator = GetComponent<CarConsumeAnimator>();
+            yield return animator.Consume(matchedViews);
+            if (!animator.LastPlaybackCompleted) yield break;
             foreach (var car in matchedViews)
             {
                 cars.Remove(car.Cell);
                 Release(car.gameObject);
             }
         }
+
+        private void CancelAnimations()
+        {
+            if (TryGetComponent<QueueAnimator>(out var arrange)) arrange.Cancel();
+            if (TryGetComponent<CarConsumeAnimator>(out var consume)) consume.Cancel();
+        }
+
+        private void OnDisable() => CancelAnimations();
 
         private static void Release(GameObject target)
         {

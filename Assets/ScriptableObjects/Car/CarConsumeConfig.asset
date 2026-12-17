@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5aa5f27e38abb0f4eb22b2e8c9fdc1b7, type: 3}
+  m_Name: CarConsumeConfig
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Data.CarConsumeConfig
+  pulseScale: 1.08
+  pulseDuration: 0.1
+  holdDuration: 0.05
+  shrinkDuration: 0.22
+  liftHeight: 0.12
+  pulseEase: 6
+  shrinkEase: 8
+  burstPrefab: {fileID: 3668685284681816733, guid: 2c9ae321fabb07a448447c034e874276, type: 3}
+  burstHeightOffset: 0.05

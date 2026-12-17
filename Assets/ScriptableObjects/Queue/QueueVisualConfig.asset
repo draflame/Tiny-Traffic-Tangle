@@ -14,5 +14,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TTT.Data.QueueVisualConfig
   slotPrefab: {fileID: 5648385730896274229, guid: ced4cc6e1a50f454e95ff9bfe2a40b14, type: 3}
   slotSpacing: 0.95
-  arrangeDuration: 0.18
-  matchDuration: 0.22
