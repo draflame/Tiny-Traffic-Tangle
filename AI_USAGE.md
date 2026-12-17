@@ -191,3 +191,12 @@ Tài liệu này ghi nhận phần booster của phiên làm việc này; các l
 - Kiểm tra đạt: 35 luồng pool xe, 8 lifecycle/reset hình ảnh, 6 Editor preview, 125 prefab; 14 nhóm gameplay cũ gồm cả 4 booster và Revive vẫn đạt. Test reset giữa drive, Undo, Super Undo, consume và Magnet rồi tái sử dụng instance không bị callback cũ; tổng xe tạo ra 48 → 48.
 - Test Home có cả xe trên board và queue dọn đủ 9 xe và pool scene; Editor preview chạy trong scene additive tạm, không ghi đè scene đang sửa. Console không có lỗi mới. Dừng Play và khôi phục JSON + .bak đúng SHA256 trước test.
 - Source dựng config/prefab: AgentScripts/BuildCarPooling.cs; hướng dẫn cập nhật Docs/POOLING.md. Chưa commit.
+
+## 2026-12-18 — Pool floor, wall và border
+
+- Yêu cầu: pool terrain, nối BoardGenerator/reset/Next, tách class/config riêng.
+- Thêm TerrainViewScope, TerrainPoolLifecycle; floor/wall/border dùng các entry riêng trong GameplayPoolConfig hiện tại, không thêm nguồn prefab/config trùng lặp. Lifecycle reset transform/model pose, shared materials/property block, renderer/collider và tween.
+- BoardGenerator dựng scope terrain theo từng board, cấu hình rental inactive rồi activate; Clear trả scope trước khi hủy hierarchy, lỗi staging chỉ rollback scope mới. Scale tile luôn tính từ prefab, border gán kích thước tuyệt đối; giữ lối ra/viền cũ. Preview Editor vẫn unpooled.
+- Builder BuildTerrainPooling thêm lifecycle vào ba prefab và tính prewarm theo catalog x2: floor72, wall138, border62; giữ scene đang sửa.
+- Đạt 27 kiểm tra runtime/20 board builds với hai bộ cell size và border dimensions, reset, rollback và Next qua nút thắng thật; tổng tạo terrain giữ 72/138/62. Lifecycle đạt15 kiểm tra, Home giải phóng mọi terrain. Đã xem Temp/PooledTerrainBoard.png.
+- Regression: car pool35, gameplay14 nhóm, prefab125, Editor preview6 đều đạt. Compile thành công, Console không lỗi mới. Đã dừng Play và khôi phục JSON/.bak đúng hash, giữ dirty Menu scene. Chưa commit.

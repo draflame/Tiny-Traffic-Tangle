@@ -1,12 +1,13 @@
 # Prefab pooling and flying coins
 
-Pooling covers shared infrastructure, reward coins and cars. Terrain and queue slots still use their existing lifecycles. Gameplay/level/save data are unchanged.
+Pooling covers shared infrastructure, reward coins, cars and board terrain. Queue slots still use their existing lifecycle. Gameplay/level/save data are unchanged.
 
 ## Scene and configuration
 
 - `GameplaySystems/Managers/PoolManager` contains `PoolService`, with explicit references to its config and inactive storage root.
 - `GameplaySystems/PoolRoot` holds available objects. It lives with Gameplay, not DontDestroyOnLoad. Replay/Next reuse the service; Home disposes it, including any active leases parented outside PoolRoot.
 - `Assets/ScriptableObjects/Pooling/GameplayPoolConfig.asset` registers `FlyingCoin.prefab` (prewarm **12**, max inactive **30**) and `Car_Prb.prefab` (prewarm/max inactive **48**).
+- Terrain entries in the same SO: Floor **72**, Wall **138**, Border **62** (prewarm and max inactive). Each is twice the largest per-board count in the current catalog, allowing old/new board overlap. Larger future maps allocate on demand; adjust retention/prewarm when needed.
 - Pool entries are keyed by prefab reference. Entries must have unique non-null prefabs and `0 <= prewarmCount <= maxInactive`, with maxInactive at least 1. Add future prefabs here when their consumers are migrated.
 - Prewarm creates the requested number of distinct instances. Max Inactive limits retained idle objects, not active leases; excess returned objects are destroyed. If the current coin effect count is increased above the warm count, extra instances are created on demand and retained up to that limit.
 
@@ -70,6 +71,18 @@ Lifecycle and supporting scripts are separate:
 The largest current authored level has 24 cars. Prewarm 48 covers old/new board overlap, including restarting that largest level. Pool settings stay in GameplayPoolConfig; there is no second competing car-prefab setting. Keep prewarm/max inactive aligned with future map sizes if avoiding new allocations during larger transitions matters. Exhaust ParticleSystems remain cached per car and are cleared on return; this slice does not separately pool particles or terrain. Setup: `AgentScripts/BuildCarPooling.cs`.
 
 ## Verification
+
+### Terrain
+
+`TerrainViewScope` owns floor, wall and border leases per staged board. `BoardGenerator` configures each inactive rental with its final name, position, rotation and scale, then activates it. Tile scale is calculated from prefab scale times cell size each time; border dimensions are assigned absolutely, so neither accumulates across reuse. The existing border/exit geometry rules are preserved.
+
+`TerrainPoolLifecycle` is a separate reset component on all three prefabs. It restores model poses, shared material arrays, renderer/collider enabled states and property blocks, and kills transform-targeted tweens. Clear/Reset/Next return the old scope before destroying the generated hierarchy; failed staging disposes only the staged scope. Scene unload disposes active and inactive terrain through PoolService. Edit Mode previews still instantiate ordinary unpooled objects.
+
+No extra config duplicates the prefab references: BoardVisualConfig remains the source for geometry/prefabs and GameplayPoolConfig configures their pool sizes. Setup is repeatable via `AgentScripts/BuildTerrainPooling.cs`, preserving existing pool entries and the initially dirty scene.
+
+Verified using `TerrainPoolRuntimeChecks.Run`: 27 checks, 20 board builds across all five catalog levels with two cell-size/border-dimension configs, exact tile/perimeter/exit geometry, reset lease invalidation, failed generation/staged-scope cleanup, clear and actual Win → Next button. Created counts stayed **72/138/62 → 72/138/62**. `Lifecycle` passed 15 checks for pose/scale/material/tint/collider/tween reset on all three prefabs. `SceneCycle` confirmed Home released every active terrain object and the scene pool. Screenshot reviewed: `Temp/PooledTerrainBoard.png`.
+
+Regressions passed: car pooling 35, gameplay 14 groups (boosters/Revive included), prefab 125, and isolated Editor preview 6. Compile and Console showed no new errors. Test JSON and backup were restored to their pre-test hashes; the dirty Menu scene was preserved.
 
 - Compile passed in Unity 6000.3.13f1; `GameplayPrefabChecks.Run` passed 123 checks and confirmed the systems prefab has no baked generated preview.
 - `PoolRuntimeChecks.Run` passed 17 checks: exact prewarm, inactive rent/configure/activate, reuse/reset, foreign/double/stale return guards, reparented scope cleanup, manual-disable ownership, inactive limit and service shutdown with outstanding leases.

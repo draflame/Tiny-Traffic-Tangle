@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 4129209146025917549}
   - component: {fileID: 5212615428051851035}
   - component: {fileID: 7923361068383272814}
+  - component: {fileID: 1304671182477562977}
+  - component: {fileID: 1471716076779164983}
   m_Layer: 0
   m_Name: Border
   m_TagString: Untagged
@@ -90,3 +92,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &1304671182477562977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8579356580112993737}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 627121a0d2e6fd34ca0dfadfd8649f9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Pooling.PooledInstance
+--- !u!114 &1471716076779164983
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8579356580112993737}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffbf76a0e6a0fa2448ec34ec043745d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.Presentation.TerrainPoolLifecycle

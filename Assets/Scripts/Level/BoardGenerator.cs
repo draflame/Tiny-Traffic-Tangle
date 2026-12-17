@@ -17,9 +17,11 @@ namespace TTT.Level
         private bool generatedInPlayMode;
         [SerializeField] private PoolService poolService;
         private CarViewScope carScope;
+        private TerrainViewScope terrainScope;
 
         public Transform GeneratedRoot => generatedRoot;
         public int RentedCarCount => carScope?.ActiveCount ?? 0;
+        public int RentedTerrainCount => terrainScope?.ActiveCount ?? 0;
         public event Action BoardGenerated;
         public event Action BoardCleared;
 
@@ -42,30 +44,36 @@ namespace TTT.Level
             if (setup.BoardRoot == null) errors.Add("Board root is missing.");
             if (Application.isPlaying && (setup.VisualConfig == null || poolService == null || !poolService.IsRegistered(setup.VisualConfig.CarPrefab)))
                 errors.Add("Car prefab must be registered in the board PoolService.");
+            if (Application.isPlaying && setup.VisualConfig != null && (poolService == null
+                || !poolService.IsRegistered(setup.VisualConfig.FloorPrefab) || !poolService.IsRegistered(setup.VisualConfig.WallPrefab)
+                || !poolService.IsRegistered(setup.VisualConfig.BorderPrefab)))
+                errors.Add("Floor, wall and border prefabs must be registered in the board PoolService.");
             if (errors.Count > 0) throw new InvalidOperationException(string.Join("\n", errors));
 
             // Build before replacing the previous board so a failed generation keeps the preview.
             var nextRoot = new GameObject("PendingBoard").transform;
             nextRoot.SetParent(setup.BoardRoot, false);
             var nextCars = Application.isPlaying ? new CarViewScope(poolService) : null;
+            var nextTerrain = Application.isPlaying ? new TerrainViewScope(poolService) : null;
             try
             {
-                BuildTerrain(level, setup.VisualConfig, CreateGroup("Terrain", nextRoot));
-                BuildBorders(level, setup.VisualConfig, CreateGroup("Borders", nextRoot));
+                BuildTerrain(level, setup.VisualConfig, CreateGroup("Terrain", nextRoot), nextTerrain);
+                BuildBorders(level, setup.VisualConfig, CreateGroup("Borders", nextRoot), nextTerrain);
                 BuildCarViews(level.Cars, level, setup.VisualConfig, CreateGroup("Cars", nextRoot), nextCars);
             }
             catch
             {
-                nextCars?.Dispose(); Release(nextRoot.gameObject);
+                nextCars?.Dispose(); nextTerrain?.Dispose(); Release(nextRoot.gameObject);
                 throw;
             }
 
             try { Clear(); }
-            catch { nextCars?.Dispose(); Release(nextRoot.gameObject); throw; }
+            catch { nextCars?.Dispose(); nextTerrain?.Dispose(); Release(nextRoot.gameObject); throw; }
             setup.SetLevel(level);
             nextRoot.name = "GeneratedBoard";
             generatedRoot = nextRoot;
             carScope = nextCars;
+            terrainScope = nextTerrain;
             if (Application.isPlaying) generatedInPlayMode = true;
             BoardGenerated?.Invoke();
             EditorPreviewPersistence.Record(this);
@@ -79,11 +87,12 @@ namespace TTT.Level
                 var boardRoot = GetComponent<LevelSetup>().BoardRoot;
                 if (boardRoot != null) generatedRoot = boardRoot.Find("GeneratedBoard");
             }
-            if (generatedRoot == null && carScope == null) return;
+            if (generatedRoot == null && carScope == null && terrainScope == null) return;
             try { BoardCleared?.Invoke(); } // Cancel all old animations before returning leases.
             finally
             {
                 carScope?.Dispose(); carScope = null;
+                terrainScope?.Dispose(); terrainScope = null;
                 if (generatedRoot != null) Release(generatedRoot.gameObject);
                 generatedRoot = null;
             }
@@ -113,7 +122,7 @@ namespace TTT.Level
             return level.Contains(cell) && level.GetCell(cell) == CellType.Floor;
         }
 
-        private static void BuildTerrain(LevelData level, BoardVisualConfig config, Transform parent)
+        private static void BuildTerrain(LevelData level, BoardVisualConfig config, Transform parent, TerrainViewScope scope)
         {
             var padding = config.WallPadding;
             for (var y = 0; y < level.Height + padding; y++)
@@ -122,16 +131,15 @@ namespace TTT.Level
                 {
                     var cell = new Vector2Int(x, y);
                     var floor = IsFloor(cell, level);
-                    var tile = Instantiate(floor ? config.FloorPrefab : config.WallPrefab, parent, false);
-                    tile.name = $"{(floor ? "Floor" : "Wall")}_{x}_{y}";
-                    tile.transform.localPosition = GetPosition(cell, level, config);
-                    tile.transform.localScale = Vector3.Scale(tile.transform.localScale,
-                        new Vector3(config.CellSize.x, 1f, config.CellSize.y));
+                    var prefab = floor ? config.FloorPrefab : config.WallPrefab;
+                    var scale = Vector3.Scale(prefab.transform.localScale, new Vector3(config.CellSize.x, 1f, config.CellSize.y));
+                    CreateTerrainView(scope, prefab, parent, $"{(floor ? "Floor" : "Wall")}_{x}_{y}",
+                        GetPosition(cell, level, config), prefab.transform.localRotation, scale);
                 }
             }
         }
 
-        private static void BuildBorders(LevelData level, BoardVisualConfig config, Transform parent)
+        private static void BuildBorders(LevelData level, BoardVisualConfig config, Transform parent, TerrainViewScope scope)
         {
             var directions = new[] { Vector2Int.left, Vector2Int.right, Vector2Int.up, Vector2Int.down };
             var exits = new HashSet<Vector2Int>(level.ExitCells);
@@ -145,7 +153,7 @@ namespace TTT.Level
                     {
                         if (IsFloor(cell + direction, level)) continue;
                         if (direction == Vector2Int.down && exits.Contains(cell)) continue;
-                        AddBorder(cell, direction, level, config, parent);
+                        AddBorder(cell, direction, level, config, parent, scope);
                     }
                 }
             }
@@ -153,20 +161,32 @@ namespace TTT.Level
         }
 
         private static void AddBorder(Vector2Int cell, Vector2Int direction,
-            LevelData level, BoardVisualConfig config, Transform parent)
+            LevelData level, BoardVisualConfig config, Transform parent, TerrainViewScope scope)
         {
             var horizontal = direction.y != 0;
-            var edge = Instantiate(config.BorderPrefab, parent, false);
-            edge.name = $"Border_{cell.x}_{cell.y}_{direction.x}_{direction.y}";
-            edge.transform.localPosition = GetPosition(cell, level, config) + new Vector3(
+            var position = GetPosition(cell, level, config) + new Vector3(
                 direction.x * config.CellSize.x * 0.5f, config.BorderHeight * 0.5f,
                 direction.y * config.CellSize.y * 0.5f);
-            edge.transform.localRotation = Quaternion.identity;
             // Half-width end caps meet at both convex and concave corners.
-            edge.transform.localScale = new Vector3(
+            var scale = new Vector3(
                 horizontal ? config.CellSize.x + config.BorderWidth : config.BorderWidth,
                 config.BorderHeight,
                 horizontal ? config.BorderWidth : config.CellSize.y + config.BorderWidth);
+            CreateTerrainView(scope, config.BorderPrefab, parent, $"Border_{cell.x}_{cell.y}_{direction.x}_{direction.y}",
+                position, Quaternion.identity, scale);
+        }
+
+        private static GameObject CreateTerrainView(TerrainViewScope scope, GameObject prefab, Transform parent,
+            string name, Vector3 position, Quaternion rotation, Vector3 scale)
+        {
+            if (Application.isPlaying)
+            {
+                if (scope == null) throw new InvalidOperationException("No active terrain pool scope.");
+                return scope.Rent(prefab, parent, name, position, rotation, scale);
+            }
+            var instance = Instantiate(prefab, parent, false); instance.name = name;
+            instance.transform.SetLocalPositionAndRotation(position, rotation); instance.transform.localScale = scale;
+            return instance;
         }
 
         public void RebuildCarViews(IEnumerable<CarSpawnData> cars)
@@ -211,7 +231,7 @@ namespace TTT.Level
             Release(car.gameObject); // Editor preview or an unpooled preview inherited on entering Play.
         }
 
-        private void OnDestroy() { carScope?.Dispose(); carScope = null; }
+        private void OnDestroy() { carScope?.Dispose(); carScope = null; terrainScope?.Dispose(); terrainScope = null; }
 
         private static void Release(GameObject target)
         {

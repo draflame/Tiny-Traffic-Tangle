@@ -19,3 +19,12 @@ MonoBehaviour:
   - prefab: {fileID: 6520211739561413978, guid: 7928c388a6708504f8852df5ab40b54c, type: 3}
     prewarmCount: 48
     maxInactive: 48
+  - prefab: {fileID: 4769049906471159580, guid: a0780c04f2c69cd489fb7d286d922b9e, type: 3}
+    prewarmCount: 72
+    maxInactive: 72
+  - prefab: {fileID: 8411651006276901287, guid: 5d09fc890ccf8654eb6fc185c9dbeb59, type: 3}
+    prewarmCount: 138
+    maxInactive: 138
+  - prefab: {fileID: 8579356580112993737, guid: 472a6f1905e4c3945a86e03a2cf211b4, type: 3}
+    prewarmCount: 62
+    maxInactive: 62
