@@ -128,6 +128,7 @@ MonoBehaviour:
   refillButton: {fileID: 1680235567359283262}
   retryButton: {fileID: 1628650024129247239}
   popup: {fileID: 161172451636290797}
+  popupTween: {fileID: 8802280562556575899}
   feedback: {fileID: 3164580680374626505}
 --- !u!1 &161172451636290797
 GameObject:
@@ -142,6 +143,8 @@ GameObject:
   - component: {fileID: 4959759919783870785}
   - component: {fileID: 3326060722366844896}
   - component: {fileID: 3630025081950279056}
+  - component: {fileID: 8213654503143655732}
+  - component: {fileID: 8802280562556575899}
   m_Layer: 5
   m_Name: LivesOverlay
   m_TagString: Untagged
@@ -247,6 +250,34 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!225 &8213654503143655732
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161172451636290797}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
+--- !u!114 &8802280562556575899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161172451636290797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c02e1bf1a3e2e144a9eb0105ac66708, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.UI.Animation.UIPanelTween
+  panel: {fileID: 3960885417822075926}
+  config: {fileID: 11400000, guid: f6848eab45776e949a1d3e9f2170b7ba, type: 2}
+  companionGroups: []
+  companionPanels: []
 --- !u!1 &717983090516407425
 GameObject:
   m_ObjectHideFlags: 0

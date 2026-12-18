@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using TTT.Data.UI;
+using TTT.UI.Animation;
 
 namespace TTT.UI
 {
@@ -10,6 +11,7 @@ namespace TTT.UI
     public sealed class LevelResultView : MonoBehaviour
     {
         [SerializeField] private GameObject resultRoot;
+        [SerializeField] private UIPanelTween popup;
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text message;
         [SerializeField] private UnityEngine.UI.Button replayButton;
@@ -34,7 +36,7 @@ namespace TTT.UI
         [SerializeField] private Color winColor = new Color(0.45f, 0.95f, 0.65f);
         [SerializeField] private Color loseColor = new Color(1f, 0.64f, 0.5f);
 
-        public bool IsVisible => resultRoot != null && resultRoot.activeSelf;
+        public bool IsVisible => popup != null ? popup.IsOpen : resultRoot != null && resultRoot.activeSelf;
         public event Action ReplayRequested;
         public event Action NextLevelRequested;
         public event Action HomeRequested;
@@ -143,8 +145,8 @@ namespace TTT.UI
             message.text = description;
             if (statusText != null) statusText.text = "";
             RefreshButtons();
-            resultRoot.SetActive(true);
             UpdatePanelWidth();
+            if (popup != null) popup.Open(); else resultRoot.SetActive(true);
             var selected = showNextLevel && nextLevelButton != null ? nextLevelButton : replayButton;
             if (EventSystem.current != null && selected != null && selected.gameObject.activeInHierarchy)
                 EventSystem.current.SetSelectedGameObject(selected.gameObject);
@@ -156,7 +158,7 @@ namespace TTT.UI
                 && EventSystem.current.currentSelectedGameObject != null
                 && EventSystem.current.currentSelectedGameObject.transform.IsChildOf(resultRoot.transform))
                 EventSystem.current.SetSelectedGameObject(null);
-            if (resultRoot != null) resultRoot.SetActive(false);
+            if (popup != null) popup.Close(); else if (resultRoot != null) resultRoot.SetActive(false);
         }
     }
 }

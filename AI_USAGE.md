@@ -1,5 +1,11 @@
 # Nhật ký sử dụng AI — phần booster
 
+## 2026-12-18 — Popup panel và tài liệu nộp bài
+
+- Nâng cấp UIPanelTween dùng chung, UIPanelState và config SO; nối Settings, Shop, Lives, Win/Lose, companion nhóm reward/Revive. Dùng unscaled time, khóa tương tác lúc chuyển động, hủy callback cũ, xử lý external disable và mở lại khi đang đóng.
+- Test đạt: controller10, Menu5, Gameplay11; thắng/replay/Coins bay và save failure/retry vẫn đạt. Đã xem ảnh Win. Sửa wiring Lives riêng trong Menu sau test phát hiện thiếu reference. Chi tiết/giới hạn tại Docs/PANEL_TRANSITIONS.md.
+- Soạn README một trang trả lời4 câu, so sánh dữ liệu màn1 (9 xe/2 màu) với màn5 (24 xe/4 màu); thêm kế hoạch chuẩn hóa level/object cho obstacle theo yêu cầu. Tạo AI_LOG.md bảng10 dòng và link Sketchfab tham khảo do người dùng cung cấp.
+
 ## 2026-12-17
 
 - Công cụ: Codex, Unity CLI/Pipeline và DOTween đã có trong project.

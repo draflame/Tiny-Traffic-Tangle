@@ -1627,6 +1627,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2688577065987369491}
+  - component: {fileID: 5060563975309703611}
   m_Layer: 5
   m_Name: LostActions
   m_TagString: Untagged
@@ -1655,6 +1656,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -105}
   m_SizeDelta: {x: 784, y: 96}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &5060563975309703611
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3476366898914853322}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!1 &3522415765521900974
 GameObject:
   m_ObjectHideFlags: 0
@@ -2546,6 +2559,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3192924852902488542}
+  - component: {fileID: 2088112001907925574}
   m_Layer: 5
   m_Name: WonActions
   m_TagString: Untagged
@@ -2574,6 +2588,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -40}
   m_SizeDelta: {x: 784, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &2088112001907925574
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5523249561442015815}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!1 &6125926951745603261
 GameObject:
   m_ObjectHideFlags: 0
@@ -3317,6 +3343,7 @@ MonoBehaviour:
   shopRoot: {fileID: 8592511943941545150}
   lostActions: {fileID: 3476366898914853322}
   wonActions: {fileID: 5523249561442015815}
+  shopPopup: {fileID: 7411584504135631833}
   reviveText: {fileID: 354515345431596191}
   rewardText: {fileID: 8486620328614904118}
   messageText: {fileID: 4307240047489247714}
@@ -3754,6 +3781,8 @@ GameObject:
   - component: {fileID: 7518658984908363938}
   - component: {fileID: 870291158400673061}
   - component: {fileID: 5081309867269187101}
+  - component: {fileID: 9203723230036654894}
+  - component: {fileID: 7411584504135631833}
   m_Layer: 5
   m_Name: ShopOverlay
   m_TagString: Untagged
@@ -3859,3 +3888,31 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!225 &9203723230036654894
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8592511943941545150}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
+--- !u!114 &7411584504135631833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8592511943941545150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c02e1bf1a3e2e144a9eb0105ac66708, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.UI.Animation.UIPanelTween
+  panel: {fileID: 8071136716948608135}
+  config: {fileID: 11400000, guid: f6848eab45776e949a1d3e9f2170b7ba, type: 2}
+  companionGroups: []
+  companionPanels: []

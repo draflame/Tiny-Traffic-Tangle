@@ -1830,7 +1830,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TTT.UI.Animation.UIPanelTween
   panel: {fileID: 1357380005141213977}
-  config: {fileID: 11400000, guid: 5698e2a6acaa3b34784617f3cb45d593, type: 2}
+  config: {fileID: 11400000, guid: f6848eab45776e949a1d3e9f2170b7ba, type: 2}
+  companionGroups: []
+  companionPanels: []
 --- !u!1 &7398864708653153906
 GameObject:
   m_ObjectHideFlags: 0

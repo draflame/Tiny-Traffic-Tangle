@@ -4,6 +4,7 @@ using TTT.Data.Economy;
 using TTT.Gameplay;
 using TTT.Gameplay.Economy;
 using UnityEngine;
+using TTT.UI.Animation;
 namespace TTT.UI.Economy
 {
     [DisallowMultipleComponent]
@@ -16,6 +17,7 @@ namespace TTT.UI.Economy
         [SerializeField] private UnityEngine.UI.Button openShopButton, closeShopButton, reviveButton, retryRewardButton;
         [SerializeField] private UnityEngine.UI.Button nextLevelButton, replayButton;
         [SerializeField] private GameObject shopRoot, lostActions, wonActions;
+        [SerializeField] private UIPanelTween shopPopup;
         [SerializeField] private TMP_Text reviveText, rewardText, messageText, shopBalanceText;
         [SerializeField] private TMP_Text reviveHintText;
         [SerializeField] private TTT.UI.LevelResultView resultView;
@@ -47,17 +49,19 @@ namespace TTT.UI.Economy
             if (reviveButton != null) reviveButton.onClick.RemoveListener(Revive);
             if (retryRewardButton != null) retryRewardButton.onClick.RemoveListener(RetryReward);
             foreach (var offer in offers) if (offer != null) offer.Requested -= Purchase;
-            if (shopRoot != null) shopRoot.SetActive(false);
+            if (shopPopup != null) shopPopup.HideInstant(); else if (shopRoot != null) shopRoot.SetActive(false);
         }
         public void OpenShop()
         {
             if (board.InputLocked || board.RunState == BoardInteractionState.Resolving || board.RunState == BoardInteractionState.Won) return;
-            purchaseRequest = Guid.NewGuid().ToString("N"); messageText.text = ""; shopRoot.SetActive(true); Refresh();
+            if (shopPopup != null && shopPopup.IsOpen) return;
+            purchaseRequest = Guid.NewGuid().ToString("N"); messageText.text = "";
+            if (shopPopup != null) shopPopup.Open(); else shopRoot.SetActive(true); Refresh();
         }
-        public void CloseShop() => shopRoot.SetActive(false);
+        public void CloseShop() { if (shopPopup != null) shopPopup.Close(); else shopRoot.SetActive(false); }
         private void Purchase(string id)
         {
-            if (purchasing || !shopRoot.activeSelf) return;
+            if (purchasing || !shopRoot.activeSelf || (shopPopup != null && shopPopup.State != UIPanelState.Shown)) return;
             purchasing = true;
             try
             {

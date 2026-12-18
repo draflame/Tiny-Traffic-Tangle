@@ -839,7 +839,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &392365406
 RectTransform:
   m_ObjectHideFlags: 0
@@ -888,8 +888,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294960793
-  m_fontColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+    rgba: 4281270489
+  m_fontColor: {r: 0.8490566, g: 0, b: 0.18351735, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2527,6 +2527,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TTT.Audio.SceneAudioController
   gameplay: 0
   board: {fileID: 0}
+  generator: {fileID: 0}
+  loader: {fileID: 0}
+  boosters: {fileID: 0}
+  consume: {fileID: 0}
+  coins: {fileID: 0}
 --- !u!4 &1331325610
 Transform:
   m_ObjectHideFlags: 0
@@ -3517,7 +3522,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TTT.UI.Animation.UIPanelTween
   panel: {fileID: 13834914}
-  config: {fileID: 11400000, guid: 5698e2a6acaa3b34784617f3cb45d593, type: 2}
+  config: {fileID: 11400000, guid: f6848eab45776e949a1d3e9f2170b7ba, type: 2}
+  companionGroups: []
+  companionPanels: []
 --- !u!225 &1656674272
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -5852,6 +5859,7 @@ MonoBehaviour:
   refillButton: {fileID: 9169870535077792672}
   retryButton: {fileID: 9118286638825923481}
   popup: {fileID: 7650508077180092275}
+  popupTween: {fileID: 7650508077180092276}
   feedback: {fileID: 4898316257000190807}
 --- !u!224 &2558822011467518082
 RectTransform:
@@ -6973,6 +6981,8 @@ GameObject:
   - component: {fileID: 3225723764008245983}
   - component: {fileID: 5059797929091486846}
   - component: {fileID: 6516982877482700302}
+  - component: {fileID: 7650508077180092277}
+  - component: {fileID: 7650508077180092276}
   m_Layer: 5
   m_Name: LivesOverlay
   m_TagString: Untagged
@@ -6980,6 +6990,34 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
+--- !u!114 &7650508077180092276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7650508077180092275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c02e1bf1a3e2e144a9eb0105ac66708, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.UI.Animation.UIPanelTween
+  panel: {fileID: 6838555226316760968}
+  config: {fileID: 11400000, guid: f6848eab45776e949a1d3e9f2170b7ba, type: 2}
+  companionGroups: []
+  companionPanels: []
+--- !u!225 &7650508077180092277
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7650508077180092275}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!1 &8274611200061617971
 GameObject:
   m_ObjectHideFlags: 0

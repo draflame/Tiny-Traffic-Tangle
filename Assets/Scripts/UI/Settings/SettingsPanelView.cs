@@ -29,6 +29,7 @@ namespace TTT.UI.Settings
             musicButton.onClick.AddListener(ToggleMusic); soundButton.onClick.AddListener(ToggleSound);
             homeButton.onClick.AddListener(Home); volumeSlider.onValueChanged.AddListener(Volume);
             if (flow != null) flow.Changed += Refresh;
+            if (popup != null) popup.Hidden += OnPopupHidden;
             Refresh();
         }
         private void OnDisable()
@@ -38,8 +39,9 @@ namespace TTT.UI.Settings
             musicButton.onClick.RemoveListener(ToggleMusic); soundButton.onClick.RemoveListener(ToggleSound);
             homeButton.onClick.RemoveListener(Home); volumeSlider.onValueChanged.RemoveListener(Volume);
             if (flow != null) flow.Changed -= Refresh;
+            if (popup != null) popup.Hidden -= OnPopupHidden;
             pause?.Resume(); closing = false;
-            if (popup != null) popup.gameObject.SetActive(false);
+            if (popup != null) popup.HideInstant();
         }
         private void Update()
         {
@@ -56,12 +58,13 @@ namespace TTT.UI.Settings
         public void Close()
         {
             if (!IsOpen || closing || flow != null && flow.IsLoading) return;
-            closing = true; popup.Close(() => { closing = false; pause?.Resume(); });
+            closing = true; popup.Close();
         }
+        private void OnPopupHidden() { closing = false; pause?.Resume(); }
         private void ToggleMusic() { if (settings != null) settings.SetMusicEnabled(!settings.Current.MusicEnabled); }
         private void ToggleSound() { if (settings != null) settings.SetSoundEnabled(!settings.Current.SoundEnabled); }
         private void Volume(float value) => settings?.SetMasterVolume(value);
-        private void Home() { if (flow != null && flow.TryHome()) popup.gameObject.SetActive(false); else Refresh(); }
+        private void Home() { if (flow != null && flow.TryHome()) popup.HideInstant(); else Refresh(); }
         public void Refresh()
         {
             if (settings == null) return;

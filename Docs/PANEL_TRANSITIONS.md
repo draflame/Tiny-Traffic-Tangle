@@ -1,0 +1,11 @@
+# Panel transitions
+
+UIPanelTween is the shared fade/scale controller for Settings, Menu Shop, Gameplay Shop, Lives and Win/Lose. UIPanelState tracks Hidden, Opening, Shown and Closing. Opening/closing uses unscaled DOTween time, retains a raycast blocker while transitioning, and enables controls only after opening finishes. HideInstant is available for teardown. Interrupted closes cannot deactivate reopened panels or run obsolete callbacks; external disable restores pose and clears interaction.
+
+Tune PopupPanelTweenConfig.asset for Settings/Lives/Shop and ResultPanelTweenConfig.asset for Win/Lose under Assets/ScriptableObjects/UI. Existing UIPanelTweenConfig remains valid. Configure the overlay root with CanvasGroup/UIPanelTween and assign its visual Panel child. Companion CanvasGroups synchronize separate result reward/Revive controls; companion rects synchronize the panel shadow. Gameplay scene binds the external result action groups.
+
+Settings resumes Gameplay only after hiding completes or an external disable. Forced Lives popups retain the existing no-lives rules. Result content updates do not restart an already open tween. Menu has a scene-owned Lives copy wired separately from LivesHUD.prefab. Its pre-existing dirty label changes were preserved when saving the requested wiring.
+
+Verification before Editor closed: PanelTweenChecks.Run passed 10 checks; PanelTransitionRuntimeChecks.Menu passed 5 and Gameplay passed 11. Covered unscaled animation, rapid toggling, stale callbacks, scale drift, external disable, Settings pause, forced Lives, result companion alpha and click cleanup. Actual win/replay/coin flight/failure/retry tests passed; settled Win screenshot was reviewed. Initial Menu Lives test found missing wiring on its scene-owned copy; fixed and rerun passed. A Settings mid-transition capture helper needed the DG.Tweening namespace; corrected, but its rerun was blocked because Unity had closed. No Android build/device checks yet. Test save backup was under Temp; it was no longer available after the Editor closed, so final disk save restoration could not be verified.
+
+Setup: AgentScripts/BuildPanelTransitions.cs. Runtime checks modify the player save; back up JSON and .bak outside Unity's temporary folder before future runs, stop Play and restore both afterward.

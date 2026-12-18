@@ -322,6 +322,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TTT.UI.LevelResultView
   resultRoot: {fileID: 7787683226473986181}
+  popup: {fileID: 7427789150469998827}
   title: {fileID: 5057693974495465180}
   message: {fileID: 3603844473976104695}
   replayButton: {fileID: 5053374475532560354}
@@ -1432,6 +1433,8 @@ GameObject:
   - component: {fileID: 1989755502882344012}
   - component: {fileID: 292572295128041255}
   - component: {fileID: 4149006915765619868}
+  - component: {fileID: 4570214270073498714}
+  - component: {fileID: 7427789150469998827}
   m_Layer: 5
   m_Name: ResultOverlay
   m_TagString: Untagged
@@ -1498,6 +1501,35 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!225 &4570214270073498714
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7787683226473986181}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
+--- !u!114 &7427789150469998827
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7787683226473986181}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c02e1bf1a3e2e144a9eb0105ac66708, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TTT.UI.Animation.UIPanelTween
+  panel: {fileID: 7373826331323890071}
+  config: {fileID: 11400000, guid: 7976c7f821d276a47b649446696d8e87, type: 2}
+  companionGroups: []
+  companionPanels:
+  - {fileID: 5154292114968326302}
 --- !u!1 &8124056022056598291
 GameObject:
   m_ObjectHideFlags: 0

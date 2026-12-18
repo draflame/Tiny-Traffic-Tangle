@@ -31,12 +31,13 @@ namespace TTT.UI.Menu
             if (transactions != null) transactions.Changed -= Refresh;
             openButton.onClick.RemoveListener(Open); closeButton.onClick.RemoveListener(Close);
             foreach (var offer in offers) offer.Requested -= Purchase;
+            if (popup != null) popup.HideInstant();
         }
-        public void Open() { requestId = Guid.NewGuid().ToString("N"); messageText.text = ""; popup.Open(); Refresh(); }
+        public void Open() { if (popup.IsOpen) return; requestId = Guid.NewGuid().ToString("N"); messageText.text = ""; popup.Open(); Refresh(); }
         public void Close() => popup.Close();
         private void Purchase(string id)
         {
-            if (purchasing || !popup.IsOpen) return;
+            if (purchasing || popup.State != UIPanelState.Shown) return;
             purchasing = true;
             try
             {

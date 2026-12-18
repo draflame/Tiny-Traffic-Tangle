@@ -21929,6 +21929,18 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7427789150469998827, guid: af18587b916a1e647921d688c89d88d6, type: 3}
+      propertyPath: companionGroups.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7427789150469998827, guid: af18587b916a1e647921d688c89d88d6, type: 3}
+      propertyPath: 'companionGroups.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1708090537}
+    - target: {fileID: 7427789150469998827, guid: af18587b916a1e647921d688c89d88d6, type: 3}
+      propertyPath: 'companionGroups.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1708090536}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -29570,6 +29582,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61c2f4b77656eaf4ba7ba13b0c901a00, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TTT.UI.Economy.CoinFlightView
+--- !u!225 &1708090536 stripped
+CanvasGroup:
+  m_CorrespondingSourceObject: {fileID: 2088112001907925574, guid: deab4947aee75d5448331ce37c6d6a22, type: 3}
+  m_PrefabInstance: {fileID: 1708090534}
+  m_PrefabAsset: {fileID: 0}
+--- !u!225 &1708090537 stripped
+CanvasGroup:
+  m_CorrespondingSourceObject: {fileID: 5060563975309703611, guid: deab4947aee75d5448331ce37c6d6a22, type: 3}
+  m_PrefabInstance: {fileID: 1708090534}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1710871332
 GameObject:
   m_ObjectHideFlags: 0

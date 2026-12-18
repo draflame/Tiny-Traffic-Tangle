@@ -14,6 +14,7 @@ namespace TTT.UI.Lives
         [SerializeField] private TMP_Text hudText, titleText, timerText, detailText, priceText;
         [SerializeField] private UnityEngine.UI.Button openButton, closeButton, refillButton, retryButton;
         [SerializeField] private GameObject popup;
+        [SerializeField] private UIPanelTween popupTween;
         [SerializeField] private UIPunchTween feedback;
         private EconomyTransactionService transactions;
         private LivesService lives;
@@ -41,7 +42,7 @@ namespace TTT.UI.Lives
             if (closeButton != null) closeButton.onClick.RemoveListener(Close);
             if (refillButton != null) refillButton.onClick.RemoveListener(Refill);
             if (retryButton != null) retryButton.onClick.RemoveListener(Retry);
-            if (popup != null) popup.SetActive(false);
+            if (popupTween != null) popupTween.HideInstant(); else if (popup != null) popup.SetActive(false);
             displayed = null;
         }
         private void Update()
@@ -50,8 +51,10 @@ namespace TTT.UI.Lives
             nextRefresh = Time.realtimeSinceStartupAsDouble + .25; Refresh();
         }
         private static string Duration(long seconds) => (seconds / 60).ToString("00") + ":" + (seconds % 60).ToString("00");
-        public void Open() { message = ""; popup.SetActive(true); Refresh(); }
-        public void Close() { if (board == null || !board.InputLocked) popup.SetActive(false); }
+        private void ShowPopup() { if (popupTween != null) popupTween.Open(); else popup.SetActive(true); }
+        private void HidePopup() { if (popupTween != null) popupTween.Close(); else popup.SetActive(false); }
+        public void Open() { message = ""; ShowPopup(); Refresh(); }
+        public void Close() { if (board == null || !board.InputLocked) HidePopup(); }
         private void Retry() { controller?.Retry(); Refresh(); }
         public void Refill()
         {
@@ -59,7 +62,7 @@ namespace TTT.UI.Lives
             buying = true;
             try
             {
-                if (lives.TryRefill(out var reason)) { message = "Lives refilled!"; controller?.Retry(); popup.SetActive(false); }
+                if (lives.TryRefill(out var reason)) { message = "Lives refilled!"; controller?.Retry(); HidePopup(); }
                 else message = reason;
             }
             finally { buying = false; Refresh(); }
@@ -71,8 +74,8 @@ namespace TTT.UI.Lives
             hudText.text = lives.IsFull ? "Full" : count + "/" + lives.MaxLives;
             if (displayed.HasValue && displayed.Value != count) feedback?.Play(); displayed = count;
             var blocked = board != null && board.InputLocked;
-            if (blocked) { forced = true; popup.SetActive(true); }
-            else if (forced) { forced = false; popup.SetActive(false); }
+            if (blocked) { forced = true; ShowPopup(); }
+            else if (forced) { forced = false; HidePopup(); }
             titleText.text = blocked ? count == 0 ? "NO LIVES" : "LIVES" : "LIVES";
             timerText.text = lives.IsFull ? "Your lives are full." : "Next life in " + time;
             detailText.text = !string.IsNullOrEmpty(message) ? message : blocked && controller != null && !string.IsNullOrEmpty(controller.Message)
